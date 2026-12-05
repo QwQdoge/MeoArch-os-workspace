@@ -25,6 +25,10 @@ esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 projects_root="$(cd "${repo_root}/.." && pwd)"
+meoui_source="${MEOUI_SOURCE_DIR:-${projects_root}/meo-ui}"
+if [ ! -f "${meoui_source}/CMakeLists.txt" ] && [ -f "${projects_root}/MeoUI/CMakeLists.txt" ]; then
+  meoui_source="${projects_root}/MeoUI"
+fi
 default_outputs_root="${MEO_OUTPUT_ROOT:-${projects_root}/outputs}/meo-arch-os-workspace"
 outputs_root="${MEOARCH_OUTPUT_ROOT:-${default_outputs_root}}"
 if [ -n "${MEOARCH_RUN_DIR:-}" ]; then
@@ -71,7 +75,7 @@ live_system_plugin="${build_root}/meo-system-live/qml/Meo/System/libmeosystemplu
 # verifies that installer QML can actually consume controlled: true through
 # the built MeoUI module.
 grep -Fq 'property bool controlled: false' \
-  "${repo_root}/../meo-ui/components/MeoCheckbox.qml" || {
+  "${meoui_source}/components/MeoCheckbox.qml" || {
     echo "MeoUI MeoCheckbox is missing the controlled property required by the installer." >&2
     exit 1
   }

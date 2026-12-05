@@ -11,11 +11,7 @@ fi
 # Persistent releases and validation evidence are centralized by project.
 # ArchISO staging and working state also stay under the project outputs tree.
 default_outputs_root="${MEO_OUTPUT_ROOT:-${projects_root}/outputs}/meo-arch-os-workspace"
-if [ -n "${MEOARCH_OUTPUT_ROOT:-}" ]; then
-  outputs_root="${MEOARCH_OUTPUT_ROOT}/meo-arch-os-workspace"
-else
-  outputs_root="${default_outputs_root}"
-fi
+outputs_root="${MEOARCH_OUTPUT_ROOT:-${default_outputs_root}}"
 source_profile="${repo_root}/meoarch-os"
 build_root="${outputs_root}/tmp/archiso-staging"
 out_dir="${outputs_root}/packages/iso"
