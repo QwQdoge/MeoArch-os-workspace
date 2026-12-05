@@ -7,7 +7,7 @@ Usage: scripts/acceptance/run-all.sh
 
 Run the non-interactive MeoArch acceptance stages. By default, evidence is
 written to outputs/meo-arch-os-workspace/validation/<UTC-run-id>/ and ISO
-candidates to packages/iso/<UTC-run-id>/.
+candidates to packages/iso/acceptance/<UTC-run-id>/.
 
 Overrides: MEOARCH_RUN_ID, MEOARCH_RUN_DIR, MEOARCH_OUTPUT_ROOT,
 MEOARCH_TMP_DIR, and MEOARCH_ISO_OUTPUT_DIR. Explicit paths take precedence.
@@ -42,7 +42,7 @@ export MEOARCH_OUTPUT_ROOT="${outputs_root}"
 export MEOARCH_RUN_ID="${run_id}"
 export MEOARCH_RUN_DIR="${run_dir}"
 export MEOARCH_TMP_DIR="${MEOARCH_TMP_DIR:-${outputs_root}/tmp/${run_id}}"
-export MEOARCH_ISO_OUTPUT_DIR="${MEOARCH_ISO_OUTPUT_DIR:-${outputs_root}/packages/iso/${run_id}}"
+export MEOARCH_ISO_OUTPUT_DIR="${MEOARCH_ISO_OUTPUT_DIR:-${outputs_root}/packages/iso/acceptance/${run_id}}"
 mkdir -p "${MEOARCH_RUN_DIR}"
 summary="${MEOARCH_RUN_DIR}/summary.md"
 overall=0
