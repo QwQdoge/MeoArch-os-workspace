@@ -30,7 +30,21 @@ seed_dir="${profile_dir}/airootfs/etc/pacman.d/gnupg"
 
 arch_keyring_dir="/usr/share/pacman/keyrings"
 pacman_keyring_dir="${MEO_PACMAN_KEYRING_DIR:-/etc/pacman.d/gnupg}"
-pacman_master_fingerprint="4BEE4F38DA9136C689B993848E515C23C12BB757"
+pacman_master_fingerprint="${MEO_PACMAN_MASTER_FINGERPRINT:-}"
+if [ -z "${pacman_master_fingerprint}" ]; then
+  pacman_master_fingerprint="$(gpg --homedir "${pacman_keyring_dir}" --no-options --no-permission-warning --with-colons --list-keys 2>/dev/null | awk -F: '
+    $1 == "pub" { fpr = ""; valid = ($2 == "u") }
+    $1 == "fpr" && fpr == "" { fpr = $10 }
+    $1 == "uid" && valid && $10 ~ /Pacman Keyring Master Key/ { print fpr; exit }
+  ')"
+fi
+if [ -z "${pacman_master_fingerprint}" ]; then
+  pacman_master_fingerprint="$(gpg --homedir "${pacman_keyring_dir}" --no-options --no-permission-warning --export-ownertrust 2>/dev/null | awk -F: '$2 == 6 { print $1; exit }')"
+fi
+[[ "${pacman_master_fingerprint}" =~ ^[0-9A-F]{40}$ ]] || {
+  echo "Could not resolve pacman local master key fingerprint from ${pacman_keyring_dir}." >&2
+  exit 3
+}
 for source in \
   "${arch_keyring_dir}/archlinux.gpg" \
   "${arch_keyring_dir}/archlinux-trusted" \
@@ -72,7 +86,7 @@ gpg_args=(gpg --homedir "${gpg_home}" --batch --no-options --no-auto-key-retriev
 # archlinux.gpg intentionally carries the archive keys but not pacman's local
 # trust anchor. Import only that anchor's public packet and mark it ultimate;
 # never copy the host ring or its trust database into the ISO build.
-"${gpg_args[@]}" --import <(gpg --homedir "${pacman_keyring_dir}" --no-options --export "${pacman_master_fingerprint}")
+"${gpg_args[@]}" --import <(gpg --homedir "${pacman_keyring_dir}" --no-options --no-permission-warning --export "${pacman_master_fingerprint}")
 printf '%s:6:\n' "${pacman_master_fingerprint}" | "${gpg_args[@]}" --import-ownertrust
 "${gpg_args[@]}" --import-ownertrust "${arch_keyring_dir}/archlinux-trusted"
 # Pacman's local master key certifies the Arch master keys with non-exportable
@@ -90,7 +104,7 @@ for fingerprint in "${arch_master_fingerprints[@]}"; do
     exit 3
   }
 done
-gpg --homedir "${pacman_keyring_dir}" --no-options \
+gpg --homedir "${pacman_keyring_dir}" --no-options --no-permission-warning \
   --export-options export-local-sigs --export "${arch_master_fingerprints[@]}" | \
   "${gpg_args[@]}" --import-options import-local-sigs --import
 "${gpg_args[@]}" --import "${bootstrap_dir}/meo.gpg"
