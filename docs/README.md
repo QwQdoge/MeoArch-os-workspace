@@ -46,6 +46,6 @@ This rule exists to prevent repository cleanup, review, or validation work from 
 
 ## Current architecture notes
 
-The current Meo Session Lock direction is the Meo-owned resident lock process using the Wayland session-lock authority and PAM-backed authentication. KScreenLocker-based presentation work is historical/compatibility material unless an owning-repository contract explicitly marks a remaining compatibility role.
+The supported Meo Desktop (Plasma Wayland) session uses Plasma 6 + KWin with the Meo KScreenLocker Look-and-Feel path (`meo-kde/docs/LOCKSCREEN.md`). Standalone Wayland session-lock (`WlSessionLock`) applies only to Hyprland/UWSM-style sessions that ship that runtime.
 
 The login manager remains a separate lifecycle and authentication boundary even when it shares Meo visual language and presentation schema with the session lock.

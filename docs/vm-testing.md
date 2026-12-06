@@ -72,17 +72,11 @@ the matching `tmp/` run:
 ```
 
 
-### Live diagnostics inside Cage
+### Live diagnostics in Plasma Wayland and Cage fallback
 
-The Live ISO is a Cage kiosk, not a general KDE Plasma desktop session. Do not
-depend on opening Konsole, xterm, or another graphical window while validating
-the installer.
+The normal Live ISO boots into a Plasma Wayland desktop with the full-screen Installer on top (`docs/installer/LIVE_DESKTOP.md`), so standard Plasma/Konsole diagnostics are available when testing the default Live path.
 
-Use the terminal action in the installer's top bar. It opens an embedded command
-console inside the existing Cage surface and runs commands as the unprivileged
-`live` user. The **Run network checks** action records NetworkManager state,
-routes, DNS resolution, a public HTTPS request, the Meo package domain, and the
-exact `meo.db` repository path. Arbitrary non-interactive commands can also be
+When testing the optional Cage fallback/kiosk entry (`meoarch.session=cage`), do not depend on opening Konsole or external windows; use the terminal action in the installer's top bar, which opens an embedded command console inside the existing Cage surface as the unprivileged `live` user. The **Run network checks** action records NetworkManager state, routes, DNS resolution, a public HTTPS request, the Meo package domain, and the exact `meo.db` repository path. Arbitrary non-interactive commands can also be
 entered manually, for example:
 
 ```sh

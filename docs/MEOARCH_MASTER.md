@@ -65,7 +65,7 @@
 | [meo-kde](https://github.com/QwQdoge/meo-kde) | 公开 | main | KDE Plasma 6 原生集成：Shell、Plasmoid、主题、Meo.System、桌面默认配置 |
 | [MeoSettings](https://github.com/QwQdoge/MeoSettings) | 公开 | main | 日常系统设置应用 |
 | [OmniStore](https://github.com/QwQdoge/OmniStore) | 公开 | main | 软件商店（pacman / AUR / flatpak / appimage），Python 后端 + 原生 MeoUI 客户端 |
-| [meo-ai](https://github.com/QwQdoge/meo-ai) | 公开（fork） | main | AI 助手：桌面（C++/QML）、Web、安卓、Rust 核心、无头服务 |
+| [meo-ai](https://github.com/QwQdoge/meo-ai) | 公开（fork） | main | AI 助手：桌面（Rust/QML）、Web（WASM）、安卓、核心库、无头 Runner |
 | [meo-login-manager](https://github.com/QwQdoge/meo-login-manager) | 公开 | **`meo/6.7`** | 登录/显示管理器（KDE Plasma Login Manager 的展示层下游分支） |
 | [meo-repo](https://github.com/QwQdoge/meo-repo) | 公开 | main | pacman 软件源：配方、发布清单、校验、签名与发布工作流（Stable/Beta） |
 | [MeoArch-os-workspace](https://github.com/QwQdoge/MeoArch-os-workspace) | 公开 | main | ISO 集成：ArchISO 配置、安装器、修复工具、System AI Router、验收；**本主文档所在仓库** |
@@ -182,7 +182,7 @@ WSL 发行版平时是停止状态；从 Windows 调用即自动启动：`wsl.ex
 - 先读：[README](https://github.com/QwQdoge/meo-ai/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/meo-ai/blob/main/AGENTS.md) · `meo/docs/architecture.md` · `meo/docs/unified-platform.md` · `docs/ownership.md`。
 - 验证（按改动面选）：
   - Python 兼容层：`python3 -m compileall -q src meo/service meo/system meo/adapters meo/runtime meo/tools meo/device`；`python3 meo/tools/check_headless_imports.py`；`python3 -m meo.runtime.main --self-check`；`python3 -m unittest discover -s meo/tests -p 'test_*.py' -v`
-  - 桌面：`cmake -S meo -B build/meo -DMEO_UI_ROOT="${MEO_UI_ROOT:-$PWD/../MeoUI}" -DBUILD_TESTING=ON` → `cmake --build build/meo --parallel 2` → offscreen `ctest`
+  - 桌面：`cargo check --manifest-path meo/desktop-rs/Cargo.toml`（以及 `meo/desktop-rs/qml/Main.qml` 的 `qmllint`）
   - Rust：`meo/core-rs` 内 `cargo fmt --check`、`cargo clippy --locked --all-features --all-targets -- -D warnings`、`cargo test --locked --all-features`
   - UI schema：`node meo/ui-schema/generate.mjs --check`；Web：`meo/web/client` 内 `npm ci && npm run typecheck && npm test && npm run build`；安卓：`meo/android` 内 `./gradlew :app:assembleDebug`
 - 发布：`release.yml` 构建 Windows（安装器+便携 zip）与安卓，挂到一个 Beta GitHub Release（默认草稿）；Linux 走 meo-repo。运行时 prompt 在 `meo/prompts/*.md`，那是程序数据，不是文档。

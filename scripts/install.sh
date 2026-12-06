@@ -48,7 +48,7 @@ EOF
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --full) full_mode=1; channel="stable"; profile="recommended"; apply_desktop=1 ;;
+    --full) full_mode=1; profile="recommended"; apply_desktop=1 ;;
     --beta) channel="beta" ;;
     --stable) channel="stable" ;;
     --core|--kde-only) profile="core" ;;

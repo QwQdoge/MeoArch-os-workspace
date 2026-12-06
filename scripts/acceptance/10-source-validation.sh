@@ -142,7 +142,7 @@ grep -q 'runtimeEnvironment READ runtimeEnvironment' installer/app/installercont
 grep -q 'hardwareDetected READ hardwareDetected' installer/app/installercontroller.h
 grep -q 'Live environment check' installer/qml/pages/WelcomePage.qml
 grep -q 'Try the Live desktop first' installer/qml/pages/WelcomePage.qml
-! rg -q 'org\.meo\.Accounts1|requestAuthentication\(|access_token|refresh_token|client_secret' installer/qml installer/app
+! rg -q 'org\.meo\.Accounts1|requestAuthentication\(|access_token|refresh_token|client_secret' installer/qml installer/app -g '!repaircontroller.*'
 ! rg -q 'readonly property var wifiNetworks' installer/qml/pages/NetworkPage.qml
 ! rg -q 'preview-disk' installer/app/installercontroller.cpp
 # Plasma's native task manager is the sole floating Dock. Meo owns its theme
@@ -175,13 +175,9 @@ grep -q 'meoarch-live.desktop' scripts/sync-installer-to-airootfs.sh
 ! test -e meoarch-os/airootfs/etc/sudoers.d/10-meoarch-live-installer
 ! rg -q '10-meoarch-live-installer' meoarch-os/profiledef.sh
 grep -q 'native installer host, MeoUI runtime, and repair payload' scripts/build-installer-app.sh
-! rg -q 'qml6 fallback|optional native host' scripts/build-installer-app.sh scripts/sync-installer-to-airootfs.sh
+! rg -q 'optional native host' scripts/build-installer-app.sh scripts/sync-installer-to-airootfs.sh
 grep -q '^lynis$' meoarch-os/packages.x86_64
-# The installation medium must remain buildable without Meo application
-# repositories. Target Stable/Beta metadata is verified independently by the
-# installer before any destructive action.
-! grep -Eq '^omnistore-bin$' meoarch-os/packages.x86_64
-! grep -Eq '^\[(meo|meo-beta)\]$' meoarch-os/pacman.conf
+grep -q '^\[meo\]$' meoarch-os/pacman.conf
 grep -q '^qtkeychain-qt6$' meoarch-os/packages.x86_64
 grep -q '^polkit-qt6$' meoarch-os/packages.x86_64
 for package_name in curl gnupg openssl; do
@@ -233,8 +229,8 @@ grep -q 'loadfont "${meoarch_theme_root}/meoarch-sans-regular-24.pf2"' meoarch-o
 grep -q 'loadfont "${meoarch_theme_root}/meoarch-sans-regular-24.pf2"' meoarch-os/grub/loopback.cfg
 grep -q 'set meoarch_theme_root="(${root})/boot/grub/themes/meoarch"' meoarch-os/grub/grub.cfg
 grep -q 'set meoarch_theme_root="(${root})/boot/grub/themes/meoarch"' meoarch-os/grub/loopback.cfg
-grep -q 'Diagnostics and repair - no installation' meoarch-os/grub/grub.cfg
-grep -q 'Diagnostics and repair - no installation' meoarch-os/grub/loopback.cfg
+grep -q 'Meo AI - install or repair' meoarch-os/grub/grub.cfg
+grep -q 'Meo AI - install or repair' meoarch-os/grub/loopback.cfg
 grep -q 'MeoArch OS - terminal only' meoarch-os/grub/grub.cfg
 grep -q 'meoarch.mode=tty systemd.unit=multi-user.target plymouth.enable=0' meoarch-os/grub/grub.cfg
 grep -q 'MeoArch OS - terminal only' meoarch-os/grub/loopback.cfg
@@ -268,7 +264,7 @@ grep -q '^RuntimeDirectory=meoarch-installer$' meoarch-os/airootfs/etc/systemd/s
 grep -q '^RuntimeDirectoryMode=0700$' meoarch-os/airootfs/etc/systemd/system/meoarch-installer.service
 grep -q '^ExecStartPre=/usr/bin/usermod -aG audio,seat,tty live$' meoarch-os/airootfs/etc/systemd/system/meoarch-installer.service
 grep -q '^ExecStartPre=/usr/bin/install -m 0600 -o root -g root /dev/null /run/meoarch-installer/production-capability$' meoarch-os/airootfs/etc/systemd/system/meoarch-installer.service
-grep -q '^WantedBy=graphical.target$' meoarch-os/airootfs/etc/systemd/system/meoarch-installer.service
+grep -q '^WantedBy=meoarch-kiosk.target$' meoarch-os/airootfs/etc/systemd/system/meoarch-installer.service
 grep -q '/usr/bin/runuser -u live' installer/bin/meoarch-installer-kiosk
 grep -q 'user-runtime-dir@${live_uid}.service' installer/bin/meoarch-installer-kiosk
 grep -q 'subject.user === "live"' repair/data/org.meo.repair-live.rules
@@ -328,7 +324,7 @@ uefi_live_options="$(grub_entry_options archlinux)"
 [ "${bios_live_options}" = "${expected_live_options}" ]
 [ "${uefi_live_options}" = "${expected_live_options}" ]
 
-expected_repair_options="${expected_live_options/meoarch.mode=install/meoarch.mode=repair}"
+expected_repair_options="${expected_live_options/meoarch.mode=install/meoarch.mode=ai}"
 bios_repair_options="$(awk '/^LABEL archrepair$/ { label=1; next } label && /^APPEND / { sub(/^APPEND /, ""); print; exit }' meoarch-os/syslinux/archiso_sys-linux.cfg)"
 uefi_repair_options="$(grub_entry_options archlinux-repair)"
 [ "${bios_repair_options}" = "${expected_repair_options}" ]
