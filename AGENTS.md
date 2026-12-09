@@ -116,6 +116,13 @@ If required root variables are unset, do not invent machine-specific paths. Pres
 
 - Terminal command risk labels are explanatory metadata, not an authorization boundary. Tool discovery must reuse the canonical capability registry and must not introduce a second unrestricted host runner.
 
+## Quality standards (concise)
+
+- **Code & resource reliability**: Compilation does not prove correctness. Check C++/Qt/QML memory/QObject lifetimes, duplicate signal/slot connections, thread/timer/FD/network cleanup, and repeated create -> use -> destroy -> recreate lifecycles. Use ASan/UBSan (`-fsanitize=address,undefined`) in debug/test builds only, never in Release.
+- **Systemd & shutdown safety**: Audit `Type=`, `TimeoutStartSec`, `TimeoutStopSec`, `KillMode`, `KillSignal`, `SendSIGKILL`, `Restart`, and `ExecStart`/`ExecStop`. Services must handle `SIGTERM` cleanly and terminate child processes/threads; `TimeoutStopSec` is a safeguard, not a fix. Validate unit files with `systemd-analyze verify`.
+- **UI/UX & accessibility**: Follow MeoUI / Material Design 3; prioritize intuitive interaction over decoration. Enforce consistency, state visibility, action feedback, clear affordance/navigation, error prevention/recovery, keyboard navigation, and contrast; provide loading, empty, success, and error states.
+- **Verification & reporting**: Run relevant static checks (`qmllint`, `clang-tidy`, `systemd-analyze verify`, Python/shell checks) and tests without hiding warnings or failures. Report changes, checks executed (pass/fail), resource/shutdown risks, and remaining gaps.
+
 ## MeoArch documentation map
 
 - Docs site: https://meoarch.org/docs/ (MeoUI specification: app shell, settings pattern, page types, dynamic color, API lifecycle, localization). Agent entry points: https://meoarch.org/llms.txt and https://meoarch.org/docs/meoui/for-agents.md. The canonical source is the MeoUI repository `docs/`; if they disagree, the repository wins.

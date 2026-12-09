@@ -51,6 +51,9 @@ ExecStart=/usr/local/bin/meoarch-installer-kiosk
 ExecStartPost=/usr/lib/meoarch/meo-boot-status stage ready
 Restart=on-failure
 RestartSec=2
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
 
 [Install]
 WantedBy=meoarch-kiosk.target

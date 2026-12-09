@@ -4,6 +4,7 @@ After=plymouth-start.service
 
 [Service]
 Type=oneshot
+TimeoutStartSec=5s
 ExecStart=/usr/lib/meoarch/meo-boot-status failure %i
 StandardOutput=journal
 StandardError=journal
