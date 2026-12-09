@@ -1,19 +1,27 @@
-# MeoArch boot theme. Keep the layout readable down to 1280x720 and avoid
-# firmware-dependent icon fonts: the boot options remain plain text.
+# MeoArch boot theme. Designed to stay crisp, balanced, and overlap-free from
+# 1280x720 up to 1920x1080+ on both the Live ISO and installed systems.
 
 desktop-image: "splash.png"
 desktop-image-scale-method: "crop"
 desktop-image-h-align: "center"
 desktop-image-v-align: "center"
-desktop-color: "#E8E2F4"
+desktop-color: "#F7F5FC"
 title-text: ""
 message-color: "#F7F2FA"
-message-bg-color: "#211A2B"
+message-bg-color: "#1B1726"
+
+terminal-font: "MeoArch Mono Regular 16"
+terminal-left: "10%"
+terminal-top: "24%"
+terminal-width: "80%"
+terminal-height: "64%"
+terminal-border: "12"
+terminal-box: "terminal_box_*.png"
 
 + image {
     # brand.png is rasterized directly from assets/icons/Logo.svg.
     left = 50%-130
-    top = 7%
+    top = 3%
     width = 260
     height = 117
     file = "brand.png"
@@ -21,7 +29,7 @@ message-bg-color: "#211A2B"
 
 + label {
     left = 50%-380
-    top = 20%
+    top = 3%+124
     width = 760
     align = "center"
     color = "#1D192B"
@@ -31,33 +39,35 @@ message-bg-color: "#211A2B"
 
 + label {
     left = 50%-380
-    top = 25%
+    top = 3%+156
     width = 760
     align = "center"
-    color = "#322F35"
+    color = "#544F5E"
     font = "MeoArch Sans Regular 18"
     text = "Everything has a GUI. Every choice is yours."
 }
 
 + boot_menu {
     left = 50%-380
-    top = 31%
+    top = 3%+196
     width = 760
-    height = 50%
+    height = 78%-196
 
-    item_color = "#49454F"
+    item_color = "#322F3A"
     selected_item_color = "#FFFFFF"
-    item_font = "MeoArch Sans Regular 24"
-    selected_item_font = "MeoArch Sans Bold 24"
-    item_height = 34
+    item_font = "MeoArch Sans Regular 20"
+    selected_item_font = "MeoArch Sans Bold 20"
+    item_height = 26
     item_padding = 4
-    item_spacing = 4
+    item_spacing = 12
     item_icon_space = 0
     icon_width = 0
     icon_height = 0
 
     selected_item_pixmap_style = "select_*.png"
     scrollbar = true
+    scrollbar_width = 6
+    scrollbar_thumb = "scrollbar_thumb_*.png"
 }
 
 + label {
@@ -66,29 +76,28 @@ message-bg-color: "#211A2B"
     top = 82%
     width = 760
     align = "center"
-    color = "#322F35"
+    color = "#49454F"
     font = "MeoArch Sans Regular 18"
-    text = "No system changes are made until you review the installer"
+    text = "Starting selected entry in %d s"
 }
 
 + progress_bar {
     id = "__timeout__"
-    left = 50%-380
+    left = 50%-240
     top = 86%
-    width = 760
-    height = 6
+    width = 480
+    height = 16
     show_text = false
-    fg_color = "#6750A4"
-    bg_color = "#E8DEF8"
-    border_color = "#79747E"
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
 }
 
 + label {
     left = 50%-380
-    top = 91%
+    top = 93%
     width = 760
     align = "center"
-    color = "#49454F"
+    color = "#5A5563"
     font = "MeoArch Sans Regular 18"
-    text = "Up/Down select    Enter start    E edit    C console"
+    text = "Up/Down Select   |   Enter Boot   |   E Edit   |   C Console"
 }

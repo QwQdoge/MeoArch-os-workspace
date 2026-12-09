@@ -94,8 +94,10 @@ for theme_file in meoarch.plymouth meoarch.script logo.png; do
 done
 target_grub_theme="${target_root}/boot/grub/themes/meoarch"
 [ ! -L "${target_grub_theme}" ] || { echo "Refusing symlinked target GRUB theme." >&2; exit 13; }
+rm -rf "${target_grub_theme}"
 install -d "${target_grub_theme}" "${target_root}/boot/grub"
 cp -a "${boot_theme_source}/." "${target_grub_theme}/"
+rm -f "${target_grub_theme}/generate-assets.sh"
 install_file 644 "${boot_splash_source}" "${target_root}/boot/grub/splash.png"
 [ -f "${target_root}/etc/default/grub" ] || { echo "Target GRUB defaults are missing." >&2; exit 13; }
 python3 - "${target_root}/etc/default/grub" <<'PY'
@@ -110,8 +112,11 @@ text = path.read_text(encoding="utf-8")
 updates = {
     "GRUB_TIMEOUT": "3",
     "GRUB_TIMEOUT_STYLE": "menu",
+    "GRUB_TERMINAL_OUTPUT": '"gfxterm"',
     "GRUB_GFXMODE": '"1920x1080,1440x900,1280x720,auto"',
     "GRUB_GFXPAYLOAD_LINUX": "keep",
+    "GRUB_COLOR_NORMAL": '"light-gray/black"',
+    "GRUB_COLOR_HIGHLIGHT": '"white/dark-gray"',
     "GRUB_THEME": '"/boot/grub/themes/meoarch/theme.txt"',
 }
 for key, value in updates.items():

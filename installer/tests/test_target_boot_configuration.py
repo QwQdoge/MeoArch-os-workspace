@@ -95,6 +95,9 @@ class TargetBootTests(unittest.TestCase):
         self.assertIn("/usr/bin/mkinitcpio -P", calls)
         self.assertIn("/usr/bin/lsinitcpio /boot/initramfs-linux.img", calls)
         self.assertIn("GRUB_TIMEOUT=3", grub_defaults)
+        self.assertIn('GRUB_TERMINAL_OUTPUT="gfxterm"', grub_defaults)
+        self.assertIn('GRUB_COLOR_NORMAL="light-gray/black"', grub_defaults)
+        self.assertIn('GRUB_COLOR_HIGHLIGHT="white/dark-gray"', grub_defaults)
         self.assertIn('GRUB_THEME="/boot/grub/themes/meoarch/theme.txt"', grub_defaults)
         self.assertEqual(grub_splash, b"fixture-splash")
 

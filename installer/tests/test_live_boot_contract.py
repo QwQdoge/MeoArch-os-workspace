@@ -61,10 +61,38 @@ class LiveBootContractTests(unittest.TestCase):
         minimum_height = sum(png_size(directory / f"select_{part}.png")[1]
                              for part in ("n", "c", "s"))
         padding = int(re.search(r"item_padding\s*=\s*(\d+)", theme)[1])
+        spacing = int(re.search(r"item_spacing\s*=\s*(\d+)", theme)[1])
+        vertical_borders = (
+            png_size(directory / "select_n.png")[1]
+            + png_size(directory / "select_s.png")[1]
+        )
         self.assertLessEqual(minimum_height + 2 * padding, row_height,
                              "Selection borders and padding must fit the menu row")
         self.assertLessEqual(minimum_height, row_height,
                              "GRUB nine-slice selection must not overlap neighbouring rows")
+        self.assertLessEqual(vertical_borders, spacing,
+                             "Selection top/bottom borders must fit inside item_spacing")
+
+    def test_grub_theme_avoids_720p_overlap_and_hotkey_conflicts(self):
+        theme = GRUB_THEME.read_text(encoding="utf-8")
+        grub = GRUB.read_text(encoding="utf-8")
+        loopback = GRUB_LOOPBACK.read_text(encoding="utf-8")
+
+        # Header labels must offset past the fixed 117px brand logo height.
+        self.assertIn("top = 3%+124", theme)
+        self.assertIn('terminal-font: "MeoArch Mono Regular 16"', theme)
+        self.assertIn('terminal-box: "terminal_box_*.png"', theme)
+        self.assertIn('scrollbar_thumb = "scrollbar_thumb_*.png"', theme)
+        self.assertIn("%d", theme)
+        self.assertTrue((GRUB_THEME.parent / "meoarch-mono-regular-16.pf2").is_file())
+        self.assertTrue((GRUB_THEME.parent / "meoarch-sans-regular-20.pf2").is_file())
+        self.assertTrue((GRUB_THEME.parent / "meoarch-sans-bold-20.pf2").is_file())
+
+        # GRUB reserves 'c' (console) and 'e' (edit); menu entries must not shadow them.
+        for name, cfg in (("grub.cfg", grub), ("loopback.cfg", loopback)):
+            self.assertNotIn("--hotkey c", cfg, f"{name} must not conflict with GRUB console key")
+            self.assertNotIn("--hotkey e", cfg, f"{name} must not conflict with GRUB edit key")
+        self.assertEqual(loopback.count("MeoArch OS - terminal only"), 1)
 
     def test_uefi_live_media_uses_themed_grub(self):
         profile = PROFILE.read_text(encoding="utf-8")

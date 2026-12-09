@@ -57,6 +57,12 @@ required=(
   meoarch-os/grub/themes/meoarch/brand.png
   meoarch-os/grub/themes/meoarch/meoarch-sans-regular-24.pf2
   meoarch-os/grub/themes/meoarch/meoarch-sans-bold-24.pf2
+  meoarch-os/grub/themes/meoarch/meoarch-sans-regular-20.pf2
+  meoarch-os/grub/themes/meoarch/meoarch-sans-bold-20.pf2
+  meoarch-os/grub/themes/meoarch/meoarch-mono-regular-16.pf2
+  meoarch-os/grub/themes/meoarch/terminal_box_c.png
+  meoarch-os/grub/themes/meoarch/progress_bar_c.png
+  meoarch-os/grub/themes/meoarch/scrollbar_thumb_c.png
   meoarch-os/airootfs/etc/plasmalogin.conf
   meoarch-os/airootfs/etc/systemd/system/plasmalogin.service.d/20-meoarch-live.conf
   installer/bin/meoarch-installer-live
