@@ -13,11 +13,20 @@ CapabilityResult SettingsDeepLinkExecutor::execute(const Capability &capability,
 
     const QString route = capability.fixedArguments.value(QStringLiteral("route")).toString();
     static const QSet<QString> allowedRoutes{
+        QStringLiteral("home"),
         QStringLiteral("wifi"),
         QStringLiteral("bluetooth"),
         QStringLiteral("sound"),
         QStringLiteral("display"),
+        QStringLiteral("power"),
+        QStringLiteral("notifications"),
+        QStringLiteral("accounts"),
+        QStringLiteral("storage"),
+        QStringLiteral("updates"),
+        QStringLiteral("applications"),
         QStringLiteral("appearance"),
+        QStringLiteral("privacy"),
+        QStringLiteral("recovery"),
     };
 
     if (!allowedRoutes.contains(route)) {
