@@ -21,9 +21,11 @@
 #include <QTimer>
 #include <QTranslator>
 #include <chrono>
+#include <cstdio>
 #include <memory>
 
 #ifdef Q_OS_UNIX
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
@@ -117,22 +119,100 @@ void printUsage()
 }
 int runGlRendererProbe(int &argc, char *argv[])
 {
+#ifdef Q_OS_UNIX
+    void *eglHandle = ::dlopen("libEGL.so.1", RTLD_LAZY | RTLD_LOCAL);
+    void *glHandle = ::dlopen("libGL.so.1", RTLD_LAZY | RTLD_LOCAL);
+    if (eglHandle && glHandle) {
+        using GetProcFn = void *(*)(const char *);
+        using GetPlatformDisplayFn = void *(*)(unsigned int, void *, const int *);
+        using GetDisplayFn = void *(*)(void *);
+        using InitFn = unsigned int (*)(void *, int *, int *);
+        using BindApiFn = unsigned int (*)(unsigned int);
+        using ChooseConfigFn = unsigned int (*)(void *, const int *, void **, int, int *);
+        using CreateContextFn = void *(*)(void *, void *, void *, const int *);
+        using MakeCurrentFn = unsigned int (*)(void *, void *, void *, void *);
+        using GlGetStringFn = const unsigned char *(*)(unsigned int);
+
+        auto getProc = reinterpret_cast<GetProcFn>(::dlsym(eglHandle, "eglGetProcAddress"));
+        auto getDisplay = reinterpret_cast<GetDisplayFn>(::dlsym(eglHandle, "eglGetDisplay"));
+        auto initEgl = reinterpret_cast<InitFn>(::dlsym(eglHandle, "eglInitialize"));
+        auto bindApi = reinterpret_cast<BindApiFn>(::dlsym(eglHandle, "eglBindAPI"));
+        auto chooseConfig = reinterpret_cast<ChooseConfigFn>(::dlsym(eglHandle, "eglChooseConfig"));
+        auto createContext = reinterpret_cast<CreateContextFn>(::dlsym(eglHandle, "eglCreateContext"));
+        auto makeCurrent = reinterpret_cast<MakeCurrentFn>(::dlsym(eglHandle, "eglMakeCurrent"));
+        auto glGetStr = reinterpret_cast<GlGetStringFn>(::dlsym(glHandle, "glGetString"));
+
+        if (initEgl && bindApi && createContext && makeCurrent && glGetStr) {
+            void *display = nullptr;
+            if (getProc) {
+                auto getPlatformDisplay = reinterpret_cast<GetPlatformDisplayFn>(
+                    getProc("eglGetPlatformDisplayEXT"));
+                if (!getPlatformDisplay) {
+                    getPlatformDisplay = reinterpret_cast<GetPlatformDisplayFn>(
+                        getProc("eglGetPlatformDisplay"));
+                }
+                if (getPlatformDisplay)
+                    display = getPlatformDisplay(0x31DDu, nullptr, nullptr); // EGL_PLATFORM_SURFACELESS_MESA
+            }
+            if (!display && getDisplay)
+                display = getDisplay(nullptr);
+            int major = 0;
+            int minor = 0;
+            if (display && initEgl(display, &major, &minor) && bindApi(0x30A2u)) { // EGL_OPENGL_API
+                void *config = nullptr;
+                int numConfigs = 0;
+                if (chooseConfig) {
+                    const int attrs[] = {0x3040, 0x0008, 0x3038}; // EGL_RENDERABLE_TYPE=OPENGL_BIT, EGL_NONE
+                    chooseConfig(display, attrs, &config, 1, &numConfigs);
+                }
+                if (numConfigs == 0)
+                    config = nullptr;
+                if (void *context = createContext(display, config, nullptr, nullptr)) {
+                    if (makeCurrent(display, nullptr, nullptr, context)) {
+                        if (const auto *rendererBytes = glGetStr(0x1F01u)) { // GL_RENDERER
+                            ::fprintf(stdout, "%s\n", reinterpret_cast<const char *>(rendererBytes));
+                            ::fflush(stdout);
+                            ::_exit(0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+#endif
     QGuiApplication probeApp(argc, argv);
     QOffscreenSurface surface;
     surface.create();
     QOpenGLContext context;
-    if (!context.create() || !context.makeCurrent(&surface))
+    if (!context.create() || !context.makeCurrent(&surface)) {
+#ifdef Q_OS_UNIX
+        ::_exit(1);
+#else
         return 1;
+#endif
+    }
     QOpenGLFunctions *functions = context.functions();
     const auto *rendererBytes = functions ? functions->glGetString(0x1F01) : nullptr;
-    if (!rendererBytes)
+    if (!rendererBytes) {
+#ifdef Q_OS_UNIX
+        ::_exit(1);
+#else
         return 1;
+#endif
+    }
     QTextStream(stdout) << QString::fromUtf8(reinterpret_cast<const char *>(rendererBytes)) << '\n';
+    ::fflush(stdout);
+#ifdef Q_OS_UNIX
+    ::_exit(0);
+#else
     return 0;
+#endif
 }
 
 bool probeShouldUseSoftwareGraphicsApi()
 {
+    if (qEnvironmentVariable("MEOARCH_FORCE_SOFTWARE_RENDERING").trimmed() == QLatin1String("1"))
+        return true;
     if (qEnvironmentVariableIsSet("QT_QUICK_BACKEND")
         || qEnvironmentVariableIsSet("QSG_RHI_BACKEND")
         || qEnvironmentVariableIsSet("QMLSCENE_DEVICE")) {
@@ -169,7 +249,7 @@ bool probeShouldUseSoftwareGraphicsApi()
     }
     ::close(pipeFds[1]);
     QByteArray output;
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(3000);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(10000);
     char buffer[256];
     for (;;) {
         const auto now = std::chrono::steady_clock::now();
@@ -569,7 +649,7 @@ int main(int argc, char *argv[])
             const QImage image = window->grabWindow();
             app.exit(!image.isNull() && image.save(screenshot) ? 0 : 2);
         });
-        QTimer::singleShot(8000, &app, [&app] { app.exit(3); });
+        QTimer::singleShot(25000, &app, [&app] { app.exit(3); });
     }
     return app.exec();
 }

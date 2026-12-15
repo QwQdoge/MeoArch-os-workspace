@@ -129,7 +129,7 @@ if [ ! -e "${ovmf_vars}" ]; then
   cp "${ovmf_vars_template}" "${ovmf_vars}"
 fi
 
-accel_args=(-accel tcg,thread=multi -cpu max)
+accel_args=(-accel tcg,thread=multi)
 if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
   accel_args=(-enable-kvm -cpu host)
 fi

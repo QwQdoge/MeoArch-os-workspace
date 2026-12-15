@@ -426,6 +426,12 @@ if ! python3 "${installer_root}/backend/generate-config.py" --state-dir "${state
   exit 6
 fi
 
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 \
+    && systemctl cat pacman-init.service >/dev/null 2>&1; then
+  progress "initializing_keyring" 2 "Waiting for Live package keyring initialization"
+  systemctl start pacman-init.service >>"${log_file}" 2>&1 || true
+fi
+
 arch_package_preflight="${installer_root}/backend/preflight-arch-packages.sh"
 if [ ! -f "${arch_package_preflight}" ] || [ -L "${arch_package_preflight}" ]; then
   echo "Arch package preflight helper is missing or unsafe." | tee -a "${log_file}" >&2

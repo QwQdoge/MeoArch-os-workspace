@@ -27,6 +27,7 @@
 #include <QTextStream>
 #include <QTimeZone>
 #include <QTimer>
+#include <QCollator>
 #include <algorithm>
 #ifdef Q_OS_UNIX
 #include <pwd.h>
@@ -51,7 +52,8 @@ QVariantMap row(std::initializer_list<std::pair<const char *, QVariant>> values)
 
 QString utf8LocaleId(QString value)
 {
-    value = value.section(QRegularExpression(QStringLiteral("\\s+")), 0, 0).trimmed();
+    static const QRegularExpression whitespaceRe(QStringLiteral("\\s+"));
+    value = value.section(whitespaceRe, 0, 0).trimmed();
     value.replace(QStringLiteral(".utf8"), QStringLiteral(".UTF-8"), Qt::CaseInsensitive);
     return value;
 }
@@ -720,8 +722,10 @@ void InstallerController::buildSystemLocales()
                                         {"localizedName", QLocale::languageToString(locale.language())}, {"code", id}}));
         }
     }
-    std::sort(m_systemLocales.begin(), m_systemLocales.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value(QStringLiteral("nativeName")).toString().localeAwareCompare(
+    const QCollator collator;
+    std::sort(m_systemLocales.begin(), m_systemLocales.end(), [&collator](const QVariant &a, const QVariant &b) {
+        return collator.compare(
+                   a.toMap().value(QStringLiteral("nativeName")).toString(),
                    b.toMap().value(QStringLiteral("nativeName")).toString()) < 0;
     });
 }
@@ -751,13 +755,17 @@ void InstallerController::buildCountries()
                                     {"englishName", QLocale::territoryToString(locale.territory())}}));
         }
     }
-    std::sort(m_countries.begin(), m_countries.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value(QStringLiteral("name")).toString().localeAwareCompare(b.toMap().value(QStringLiteral("name")).toString()) < 0;
+    const QCollator collator;
+    std::sort(m_countries.begin(), m_countries.end(), [&collator](const QVariant &a, const QVariant &b) {
+        return collator.compare(
+                   a.toMap().value(QStringLiteral("name")).toString(),
+                   b.toMap().value(QStringLiteral("name")).toString()) < 0;
     });
 }
 
 void InstallerController::buildTimeZones()
 {
+    const QDateTime now = QDateTime::currentDateTimeUtc();
     QString path = QStringLiteral("/usr/share/zoneinfo/zone1970.tab");
     if (!QFileInfo::exists(path))
         path = QStringLiteral("/usr/share/zoneinfo/zone.tab");
@@ -775,7 +783,7 @@ void InstallerController::buildTimeZones()
             seen.insert(columns.at(2));
             const QString id = columns.at(2);
             const QTimeZone zone(id.toUtf8());
-            const int offset = zone.offsetFromUtc(QDateTime::currentDateTimeUtc());
+            const int offset = zone.offsetFromUtc(now);
             const QString sign = offset < 0 ? QStringLiteral("-") : QStringLiteral("+");
             const int absolute = qAbs(offset);
             const QString offsetText = QStringLiteral("UTC%1%2:%3").arg(sign)
@@ -792,7 +800,7 @@ void InstallerController::buildTimeZones()
             if (id.startsWith(QStringLiteral("Etc/GMT")) || id.startsWith(QStringLiteral("posix/")) || id.startsWith(QStringLiteral("right/")) || !id.contains(QLatin1Char('/')))
                 continue;
             const QTimeZone zone(zoneId);
-            const int offset = zone.offsetFromUtc(QDateTime::currentDateTimeUtc());
+            const int offset = zone.offsetFromUtc(now);
             const QString sign = offset < 0 ? QStringLiteral("-") : QStringLiteral("+");
             const int absolute = qAbs(offset);
             const QString offsetText = QStringLiteral("UTC%1%2:%3").arg(sign)
@@ -809,6 +817,7 @@ void InstallerController::buildTimeZones()
 
 void InstallerController::buildKeyboardLayouts()
 {
+    static const QRegularExpression layoutRe(QStringLiteral("^\\s*(\\S+)\\s+(.+)$"));
     QFile file(QStringLiteral("/usr/share/X11/xkb/rules/evdev.lst"));
     bool inLayout = false;
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -818,7 +827,7 @@ void InstallerController::buildKeyboardLayouts()
             if (line.startsWith(QStringLiteral("! layout"))) { inLayout = true; continue; }
             if (inLayout && line.startsWith(QLatin1Char('!'))) break;
             if (!inLayout || line.trimmed().isEmpty()) continue;
-            const auto match = QRegularExpression(QStringLiteral("^\\s*(\\S+)\\s+(.+)$")).match(line);
+            const auto match = layoutRe.match(line);
             if (match.hasMatch())
                 m_keyboardLayouts.append(row({{"id", match.captured(1)}, {"name", match.captured(2).trimmed()}}));
         }

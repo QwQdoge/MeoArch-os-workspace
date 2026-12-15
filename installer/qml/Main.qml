@@ -169,7 +169,7 @@ Window {
 
     Timer {
         id: startupTimeout
-        interval: 8000
+        interval: 30000
         repeat: false
         running: root.startupPending && !root.startupTimedOut
         onTriggered: root.startupTimedOut = true

@@ -3,7 +3,7 @@
 # Connects systemd unit milestones and failures to Plymouth boot splash UI.
 set -u
 
-uid="$(id -u)"
+uid="${EUID:-0}"
 if [ "${uid}" -eq 0 ]; then
   RUN_STATE_FILE="/run/meoarch/boot-status.json"
 else
@@ -14,27 +14,35 @@ fi
 # stalled Plymouth daemon/socket must never hold a systemd boot milestone (and
 # therefore the Live installer) hostage.
 PLYMOUTH_COMMAND_TIMEOUT_SECONDS=1
+_plymouth_bin="$(command -v plymouth 2>/dev/null || true)"
+_plymouth_timed_out=0
 
-json_escape() {
-  local s="$1"
+json_escape_into() {
+  local _var="$1"
+  local s="$2"
   s="${s//\\/\\\\}"
   s="${s//\"/\\\"}"
   s="${s//$'\n'/\\n}"
   s="${s//$'\r'/\\r}"
   s="${s//$'\t'/\\t}"
-  printf '%s' "${s}"
+  printf -v "${_var}" '%s' "${s}"
 }
 
 run_plymouth_cmd() {
-  if command -v plymouth >/dev/null 2>&1; then
-    timeout "${PLYMOUTH_COMMAND_TIMEOUT_SECONDS}" plymouth "$@" >/dev/null 2>&1 || true
+  if [ "${_plymouth_timed_out}" -ne 0 ] || [ -z "${_plymouth_bin}" ]; then
+    return 0
+  fi
+  local rc=0
+  timeout "${PLYMOUTH_COMMAND_TIMEOUT_SECONDS}" "${_plymouth_bin}" "$@" >/dev/null 2>&1 || rc=$?
+  if [ "${rc}" -eq 124 ] || [ "${rc}" -eq 127 ]; then
+    _plymouth_timed_out=1
   fi
 }
 
 write_state_file() {
   local payload="$1"
   local dir="${RUN_STATE_FILE%/*}"
-  mkdir -p "${dir}" 2>/dev/null || return 0
+  [ -d "${dir}" ] || mkdir -p "${dir}" 2>/dev/null || return 0
   printf '%s\n' "${payload}" > "${RUN_STATE_FILE}" 2>/dev/null || true
 }
 
@@ -85,11 +93,13 @@ handle_stage() {
   run_plymouth_cmd update "--progress=${progress}"
   run_plymouth_cmd display-message "--text=${msg}"
 
-  local payload
+  local esc_stage esc_msg payload
+  json_escape_into esc_stage "${stage_id}"
+  json_escape_into esc_msg "${msg}"
   printf -v payload '{\n  "status": "normal",\n  "stage": "%s",\n  "progress": %s,\n  "message": "%s"\n}' \
-    "$(json_escape "${stage_id}")" \
+    "${esc_stage}" \
     "${progress}" \
-    "$(json_escape "${msg}")"
+    "${esc_msg}"
   write_state_file "${payload}"
 
   if [ "${stage_id}" = "ready" ] || [ "${stage_id}" = "desktop-ready" ]; then
@@ -135,12 +145,16 @@ handle_failure() {
   run_plymouth_cmd display-message "--text=${display_text}"
   run_plymouth_cmd message "--text=${display_text}"
 
-  local payload
+  local esc_unit esc_code esc_title esc_msg payload
+  json_escape_into esc_unit "${unit_name}"
+  json_escape_into esc_code "${code}"
+  json_escape_into esc_title "${title}"
+  json_escape_into esc_msg "${message}"
   printf -v payload '{\n  "status": "failed",\n  "unit": "%s",\n  "code": "%s",\n  "title": "%s",\n  "message": "%s"\n}' \
-    "$(json_escape "${unit_name}")" \
-    "$(json_escape "${code}")" \
-    "$(json_escape "${title}")" \
-    "$(json_escape "${message}")"
+    "${esc_unit}" \
+    "${esc_code}" \
+    "${esc_title}" \
+    "${esc_msg}"
   write_state_file "${payload}"
 }
 
