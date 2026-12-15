@@ -75,7 +75,7 @@ report="${evidence_dir}/environment.txt"
   else
     echo "passwordless_sudo=unavailable"
   fi
-  find /usr/share/edk2 -type f -name 'OVMF_CODE*.fd' -print 2>/dev/null |
+  find /usr/share/edk2 /usr/share/OVMF -type f -name 'OVMF_CODE*.fd' -print 2>/dev/null |
     sed 's/^/ovmf_code=/'
 } | tee "${report}"
 
@@ -85,7 +85,7 @@ for required in mkarchiso qemu-system-x86_64 qemu-img xorriso unsquashfs readelf
     exit 1
   }
 done
-find /usr/share/edk2 -type f -name 'OVMF_CODE*.fd' -print -quit 2>/dev/null |
+find /usr/share/edk2 /usr/share/OVMF -type f -name 'OVMF_CODE*.fd' -print -quit 2>/dev/null |
   grep -q . || { echo "FAIL: OVMF firmware is missing" >&2; exit 1; }
 
 echo "PASS: environment" | tee "${evidence_dir}/status.txt"

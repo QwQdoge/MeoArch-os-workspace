@@ -25,7 +25,9 @@ esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 projects_root="$(cd "${repo_root}/.." && pwd)"
-meoui_source="${MEOUI_SOURCE_DIR:-${projects_root}/meo-ui}"
+meoui_default="${projects_root}/MeoUI"
+[ -d "${meoui_default}" ] || meoui_default="${projects_root}/meo-ui"
+meoui_source="${MEOUI_SOURCE_DIR:-${meoui_default}}"
 if [ ! -f "${meoui_source}/CMakeLists.txt" ] && [ -f "${projects_root}/MeoUI/CMakeLists.txt" ]; then
   meoui_source="${projects_root}/MeoUI"
 fi
@@ -49,16 +51,26 @@ if command -v clang >/dev/null 2>&1 && command -v clang++ >/dev/null 2>&1; then
 fi
 
 "${repo_root}/scripts/build-installer-app.sh"
-cmake -S "${repo_root}/../meo-kde/native/system" -B "${build_root}/meo-system" \
+cmake_gen_args=()
+if command -v ninja >/dev/null 2>&1; then
+  cmake_gen_args=(-G Ninja)
+  for cached_dir in "${build_root}/meo-system" "${build_root}/meo-system-live"; do
+    if [ -f "${cached_dir}/CMakeCache.txt" ] && ! grep -q '^CMAKE_GENERATOR:INTERNAL=Ninja$' "${cached_dir}/CMakeCache.txt"; then
+      rm -rf "${cached_dir}"
+    fi
+  done
+fi
+parallel_jobs="${MEO_BUILD_PARALLEL_LEVEL:-$(nproc)}"
+cmake "${cmake_gen_args[@]}" -S "${repo_root}/../meo-kde/native/system" -B "${build_root}/meo-system" \
   -DCMAKE_BUILD_TYPE=Debug \
   -DQT_QML_NO_CACHEGEN=ON
-cmake --build "${build_root}/meo-system" --parallel 1
-cmake -S "${repo_root}/installer/live-system" \
+cmake --build "${build_root}/meo-system" --parallel "${parallel_jobs}"
+cmake "${cmake_gen_args[@]}" -S "${repo_root}/installer/live-system" \
   -B "${build_root}/meo-system-live" \
   -DCMAKE_BUILD_TYPE=Debug \
   -DQT_QML_NO_CACHEGEN=ON \
   -DMEO_KDE_SOURCE_DIR="${repo_root}/../meo-kde"
-cmake --build "${build_root}/meo-system-live" --parallel 1
+cmake --build "${build_root}/meo-system-live" --parallel "${parallel_jobs}"
 runtime="${build_root}/installer-runtime-root/usr"
 library="${runtime}/lib/libmeoui.so.0"
 plugin="${runtime}/lib/qt6/qml/MeoUI/libmeoui_moduleplugin.so"

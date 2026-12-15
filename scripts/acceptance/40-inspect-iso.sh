@@ -39,6 +39,13 @@ if [ -z "${iso_path}" ] && [ -f "${evidence_dir}/iso-path.txt" ]; then
 fi
 [ -f "${iso_path}" ] || { echo "ISO not found: ${iso_path}" >&2; exit 1; }
 
+for tool in xorriso lsinitcpio unsquashfs; do
+  command -v "${tool}" >/dev/null 2>&1 || {
+    echo "Missing required ISO inspection tool: ${tool}" >&2
+    exit 1
+  }
+done
+
 xorriso -indev "${iso_path}" -find / -type f -exec lsdl |
   tee "${evidence_dir}/files.txt"
 grep -Eiq '/EFI/BOOT/BOOTX64\.EFI' "${evidence_dir}/files.txt"

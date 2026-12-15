@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import MeoUI 1.0
 
@@ -24,11 +25,11 @@ Item {
         property real phase: 0
 
         type: "rect"
-        radius: width / 2
-        width: Math.min(orbs.width, orbs.height) * size
-        height: width
-        x: orbs.width * baseX + orbs.width * driftX * phase - width / 2
-        y: orbs.height * baseY + orbs.height * driftY * phase - height / 2
+        radius: orb.width / 2
+        width: Math.min(orbs.width, orbs.height) * orb.size
+        height: orb.width
+        x: orbs.width * orb.baseX + orbs.width * orb.driftX * orb.phase - orb.width / 2
+        y: orbs.height * orb.baseY + orbs.height * orb.driftY * orb.phase - orb.height / 2
         property real size: 0.6
 
         SequentialAnimation on phase {

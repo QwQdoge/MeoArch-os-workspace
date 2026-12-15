@@ -9,14 +9,27 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
+#include <QOffscreenSurface>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
 #include <QQmlApplicationEngine>
 #include <QProcess>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QSettings>
 #include <QTextStream>
 #include <QTimer>
 #include <QTranslator>
+#include <chrono>
 #include <memory>
+
+#ifdef Q_OS_UNIX
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 class UiLanguageController final : public QObject
 {
@@ -102,6 +115,106 @@ void printUsage()
         << "  --ui-language en|zh_CN                 Override the UI language for this launch\n"
         << "  --preview-workflow repair-approval      Preview the final simple approval page\n";
 }
+int runGlRendererProbe(int &argc, char *argv[])
+{
+    QGuiApplication probeApp(argc, argv);
+    QOffscreenSurface surface;
+    surface.create();
+    QOpenGLContext context;
+    if (!context.create() || !context.makeCurrent(&surface))
+        return 1;
+    QOpenGLFunctions *functions = context.functions();
+    const auto *rendererBytes = functions ? functions->glGetString(0x1F01) : nullptr;
+    if (!rendererBytes)
+        return 1;
+    QTextStream(stdout) << QString::fromUtf8(reinterpret_cast<const char *>(rendererBytes)) << '\n';
+    return 0;
+}
+
+bool probeShouldUseSoftwareGraphicsApi()
+{
+    if (qEnvironmentVariableIsSet("QT_QUICK_BACKEND")
+        || qEnvironmentVariableIsSet("QSG_RHI_BACKEND")
+        || qEnvironmentVariableIsSet("QMLSCENE_DEVICE")) {
+        return false;
+    }
+    const QString platform = qEnvironmentVariable("QT_QPA_PLATFORM").trimmed().toLower();
+    if (platform == QLatin1String("offscreen")
+        || platform == QLatin1String("minimal")
+        || platform == QLatin1String("minimalegl")
+        || platform == QLatin1String("vnc")) {
+        return false;
+    }
+#ifdef Q_OS_UNIX
+    int pipeFds[2] = {-1, -1};
+    if (::pipe(pipeFds) != 0)
+        return false;
+    const pid_t pid = ::fork();
+    if (pid < 0) {
+        ::close(pipeFds[0]);
+        ::close(pipeFds[1]);
+        return false;
+    }
+    if (pid == 0) {
+        ::close(pipeFds[0]);
+        ::dup2(pipeFds[1], STDOUT_FILENO);
+        const int devNull = ::open("/dev/null", O_WRONLY);
+        if (devNull >= 0) {
+            ::dup2(devNull, STDERR_FILENO);
+            ::close(devNull);
+        }
+        ::close(pipeFds[1]);
+        ::execl("/proc/self/exe", "meo-gl-probe", "--probe-gl-renderer", static_cast<char *>(nullptr));
+        ::_exit(127);
+    }
+    ::close(pipeFds[1]);
+    QByteArray output;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(3000);
+    char buffer[256];
+    for (;;) {
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= deadline)
+            break;
+        const int waitMs = static_cast<int>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count());
+        struct pollfd pfd { pipeFds[0], POLLIN, 0 };
+        const int polled = ::poll(&pfd, 1, waitMs);
+        if (polled > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
+            const ssize_t n = ::read(pipeFds[0], buffer, sizeof(buffer));
+            if (n <= 0)
+                break;
+            output.append(buffer, static_cast<qsizetype>(n));
+            if (output.size() > 1024)
+                break;
+        } else {
+            break;
+        }
+    }
+    ::close(pipeFds[0]);
+    int status = 0;
+    pid_t waited = 0;
+    for (int attempt = 0; attempt < 20; ++attempt) {
+        waited = ::waitpid(pid, &status, WNOHANG);
+        if (waited != 0)
+            break;
+        ::usleep(10000);
+    }
+    if (waited == 0) {
+        ::kill(pid, SIGKILL);
+        waited = ::waitpid(pid, &status, 0);
+    }
+    if (waited != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        return true;
+    const QString renderer = QString::fromUtf8(output).trimmed().toLower();
+    return renderer.isEmpty()
+           || renderer.contains(QLatin1String("llvmpipe"))
+           || renderer.contains(QLatin1String("softpipe"))
+           || renderer.contains(QLatin1String("swrast"))
+           || renderer.contains(QLatin1String("swiftshader"));
+#else
+    return false;
+#endif
+}
 }
 
 int main(int argc, char *argv[])
@@ -114,6 +227,7 @@ int main(int argc, char *argv[])
     bool guidanceRequested = false;
     bool helpRequested = false;
     bool liveRequested = false;
+    bool probeGlRequested = false;
     for (int index = 1; index < argc; ++index) {
         const QString argument = QString::fromLocal8Bit(argv[index]);
         cliRequested = cliRequested || argument == QStringLiteral("--cli");
@@ -128,13 +242,22 @@ int main(int argc, char *argv[])
         helpRequested = helpRequested || argument == QStringLiteral("--help")
             || argument == QStringLiteral("-h");
         liveRequested = liveRequested || argument == QStringLiteral("--live");
+        probeGlRequested = probeGlRequested || argument == QStringLiteral("--probe-gl-renderer");
     }
+    if (probeGlRequested)
+        return runGlRendererProbe(argc, argv);
     if (liveRequested)
         qputenv("MEOARCH_REPAIR_SCOPE", "live");
 
+    const bool cliOnlyRequested = cliRequested || listRequested || statusRequested
+        || classifyRequested || questionsRequested || guidanceRequested || helpRequested;
+    if (!cliOnlyRequested && probeShouldUseSoftwareGraphicsApi()) {
+        qputenv("QT_QUICK_BACKEND", "software");
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    }
+
     std::unique_ptr<QCoreApplication> application;
-    if (cliRequested || listRequested || statusRequested || classifyRequested || questionsRequested
-        || guidanceRequested || helpRequested)
+    if (cliOnlyRequested)
         application = std::make_unique<QCoreApplication>(argc, argv);
     else
         application = std::make_unique<QGuiApplication>(argc, argv);

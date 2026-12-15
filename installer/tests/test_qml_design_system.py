@@ -538,7 +538,7 @@ class InstallerDesignSystemTests(unittest.TestCase):
         self.assertIn("You can keep going", network)
         self.assertIn("function onNetworkChanged()", network)
         self.assertIn("connectivityRetry.restart()", network)
-        self.assertIn('state === "no-interface" ? "error"', network)
+        self.assertIn('networkStatus === "no-interface" ? "error"', network)
         self.assertIn("preflight-arch-packages.sh", preflight)
         self.assertIn("pacman --sync --refresh", package_preflight)
         self.assertIn("pacman --sync --print", package_preflight)

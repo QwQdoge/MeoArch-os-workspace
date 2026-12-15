@@ -101,8 +101,26 @@ printf '%s\n' "${monitor_socket}" >"${evidence_dir}/monitor-path.txt"
 [ -f "${disk_path}" ] || { echo "VM disk not found: ${disk_path}" >&2; exit 2; }
 case "${disk_path}" in /dev/*) echo "Refusing host device." >&2; exit 2 ;; esac
 
-ovmf_code="${MEOARCH_OVMF_CODE:-/usr/share/edk2/x64/OVMF_CODE.4m.fd}"
-ovmf_vars_template="${MEOARCH_OVMF_VARS:-/usr/share/edk2/x64/OVMF_VARS.4m.fd}"
+ovmf_code="${MEOARCH_OVMF_CODE:-}"
+if [ -z "${ovmf_code}" ]; then
+  for candidate in /usr/share/edk2/x64/OVMF_CODE.4m.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/edk2/x64/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE.fd; do
+    if [ -r "${candidate}" ]; then
+      ovmf_code="${candidate}"
+      break
+    fi
+  done
+  ovmf_code="${ovmf_code:-/usr/share/edk2/x64/OVMF_CODE.4m.fd}"
+fi
+ovmf_vars_template="${MEOARCH_OVMF_VARS:-}"
+if [ -z "${ovmf_vars_template}" ]; then
+  for candidate in /usr/share/edk2/x64/OVMF_VARS.4m.fd /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/edk2/x64/OVMF_VARS.fd /usr/share/OVMF/OVMF_VARS.fd; do
+    if [ -r "${candidate}" ]; then
+      ovmf_vars_template="${candidate}"
+      break
+    fi
+  done
+  ovmf_vars_template="${ovmf_vars_template:-/usr/share/edk2/x64/OVMF_VARS.4m.fd}"
+fi
 [ -f "${ovmf_code}" ] && [ -f "${ovmf_vars_template}" ] || {
   echo "OVMF firmware files are missing." >&2
   exit 2
@@ -112,7 +130,7 @@ if [ ! -e "${ovmf_vars}" ]; then
   cp "${ovmf_vars_template}" "${ovmf_vars}"
 fi
 
-accel_args=(-accel tcg,thread=multi)
+accel_args=(-accel tcg,thread=multi -cpu max)
 if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
   accel_args=(-enable-kvm -cpu host)
 fi

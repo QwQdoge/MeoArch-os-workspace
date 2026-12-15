@@ -349,9 +349,10 @@ Window {
         const audioState = !SystemState.audioAvailable ? "unavailable"
                            : (SystemState.audioMuted || SystemState.volumePercent === 0)
                              ? "warning" : "healthy"
+        const audioDeviceName = String(SystemState.audioDevice || "")
         const audioDetail = SystemState.audioAvailable
-                            ? (SystemState.audioDevice.length > 0
-                               ? SystemState.audioDevice + " · " + SystemState.volumePercent + "%"
+                            ? (audioDeviceName.length > 0
+                               ? audioDeviceName + " · " + SystemState.volumePercent + "%"
                                : qsTr("音频服务可用 · 音量 %1%").arg(SystemState.volumePercent))
                             : qsTr("当前会话没有可用音频输出。")
 

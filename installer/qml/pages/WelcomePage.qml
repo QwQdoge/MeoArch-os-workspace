@@ -49,6 +49,7 @@ PageFrame {
                     // Decorative idle "breathing"; carries no meaning.
                     SequentialAnimation on scale {
                         running: !MeoTheme.reduceMotion && page.visible
+                                 && GraphicsInfo.api !== GraphicsInfo.Software
                         loops: Animation.Infinite
                         NumberAnimation { to: 1.06; duration: 2200; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 1.0; duration: 2200; easing.type: Easing.InOutSine }

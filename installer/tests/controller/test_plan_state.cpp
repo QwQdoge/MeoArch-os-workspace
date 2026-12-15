@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QJSEngine>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -347,7 +348,9 @@ printf '%s\n' '{"event":"stage","id":"complete","progress":100,"message":"Instal
             "awk '/^(CapBnd|CapInh|CapAmb|NoNewPrivs):/ {print}' /proc/self/status"));
         QTRY_VERIFY_WITH_TIMEOUT(controller.diagnosticConsoleOutput().contains(QStringLiteral("tty")), 10000);
         const QString output = controller.diagnosticConsoleOutput();
-        QVERIFY2(output.contains(QLatin1Char('\n') + expectedUid + QLatin1Char('\n')), qPrintable(output));
+        const QRegularExpression uidPattern(
+            QStringLiteral("(?:^|\\n|(?:\\$|#)\\s+)%1\\r?\\n").arg(QRegularExpression::escape(expectedUid)));
+        QVERIFY2(output.contains(uidPattern), qPrintable(output));
         QVERIFY2(output.contains(QStringLiteral("CapBnd:\t0000000000000000")), qPrintable(output));
         QVERIFY2(output.contains(QStringLiteral("CapInh:\t0000000000000000")), qPrintable(output));
         QVERIFY2(output.contains(QStringLiteral("CapAmb:\t0000000000000000")), qPrintable(output));

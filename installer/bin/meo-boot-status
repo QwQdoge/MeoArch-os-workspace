@@ -1,169 +1,160 @@
-#!/usr/bin/env python3
-"""MeoArch Boot Status Bridge.
+#!/usr/bin/env bash
+# MeoArch Boot Status Bridge.
+# Connects systemd unit milestones and failures to Plymouth boot splash UI.
+set -u
 
-Connects systemd unit milestones and failures to Plymouth boot splash UI.
-"""
+uid="$(id -u)"
+if [ "${uid}" -eq 0 ]; then
+  RUN_STATE_FILE="/run/meoarch/boot-status.json"
+else
+  RUN_STATE_FILE="/run/user/${uid}/meoarch-boot-status.json"
+fi
 
-import json
-import os
-import subprocess
-import sys
-from pathlib import Path
-
-RUN_STATE_FILE = (Path("/run/meoarch/boot-status.json") if os.geteuid() == 0
-                  else Path(f"/run/user/{os.geteuid()}/meoarch-boot-status.json"))
-# Plymouth is a presentation layer, not a boot dependency.  In particular, a
+# Plymouth is a presentation layer, not a boot dependency. In particular, a
 # stalled Plymouth daemon/socket must never hold a systemd boot milestone (and
 # therefore the Live installer) hostage.
-PLYMOUTH_COMMAND_TIMEOUT_SECONDS = 1
+PLYMOUTH_COMMAND_TIMEOUT_SECONDS=1
 
-STAGES = {
-    "early": {
-        "progress": 5,
-        "message": "Starting MeoArch OS kernel & core services...",
-    },
-    "hardware": {
-        "progress": 18,
-        "message": "Detecting & configuring hardware devices...",
-    },
-    "storage": {
-        "progress": 32,
-        "message": "Preparing storage & mounting file systems...",
-    },
-    "network": {
-        "progress": 48,
-        "message": "Starting NetworkManager & network stack...",
-    },
-    "services": {
-        "progress": 68,
-        "message": "Starting system background services...",
-    },
-    "desktop-ready": {
-        "progress": 100,
-        "message": "MeoArch Live Desktop is ready.",
-    },
-    "installer": {
-        "progress": 95,
-        "message": "Starting MeoArch Installer...",
-    },
-    "ready": {
-        "progress": 100,
-        "message": "MeoArch OS is ready.",
-    },
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '%s' "${s}"
 }
 
-FAILURES = {
-    "meoarch-installer.service": {
-        "title": "Installer Failure",
-        "message": "MeoArch Installer could not be launched.",
-        "code": "ERR_INSTALLER_LAUNCH_FAILED",
-    },
-    "NetworkManager.service": {
-        "title": "Network Service Error",
-        "message": "NetworkManager failed to start during boot.",
-        "code": "ERR_NETWORK_SERVICE_FAILED",
-    },
-    "plasmalogin.service": {
-        "title": "Desktop Session Error",
-        "message": "Display manager failed to initialize.",
-        "code": "ERR_DESKTOP_INIT_FAILED",
-    },
+run_plymouth_cmd() {
+  if command -v plymouth >/dev/null 2>&1; then
+    timeout "${PLYMOUTH_COMMAND_TIMEOUT_SECONDS}" plymouth "$@" >/dev/null 2>&1 || true
+  fi
 }
 
-DEFAULT_FAILURE = {
-    "title": "System Service Error",
-    "message": "A critical system service failed to start during boot.",
-    "code": "ERR_SYSTEM_SERVICE_FAILED",
+write_state_file() {
+  local payload="$1"
+  local dir="${RUN_STATE_FILE%/*}"
+  mkdir -p "${dir}" 2>/dev/null || return 0
+  printf '%s\n' "${payload}" > "${RUN_STATE_FILE}" 2>/dev/null || true
 }
 
+handle_stage() {
+  local stage_id="$1"
+  local progress=""
+  local msg=""
 
-def run_plymouth_cmd(*args):
-    """Safely execute a plymouth command if plymouth is running."""
-    try:
-        subprocess.run(
-            ["plymouth", *args],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=PLYMOUTH_COMMAND_TIMEOUT_SECONDS,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+  case "${stage_id}" in
+    early)
+      progress=5
+      msg="Starting MeoArch OS kernel & core services..."
+      ;;
+    hardware)
+      progress=18
+      msg="Detecting & configuring hardware devices..."
+      ;;
+    storage)
+      progress=32
+      msg="Preparing storage & mounting file systems..."
+      ;;
+    network)
+      progress=48
+      msg="Starting NetworkManager & network stack..."
+      ;;
+    services)
+      progress=68
+      msg="Starting system background services..."
+      ;;
+    desktop-ready)
+      progress=100
+      msg="MeoArch Live Desktop is ready."
+      ;;
+    installer)
+      progress=95
+      msg="Starting MeoArch Installer..."
+      ;;
+    ready)
+      progress=100
+      msg="MeoArch OS is ready."
+      ;;
+    *)
+      printf 'Unknown boot stage: %s\n' "${stage_id}" >&2
+      exit 1
+      ;;
+  esac
 
+  run_plymouth_cmd update "--progress=${progress}"
+  run_plymouth_cmd display-message "--text=${msg}"
 
-def record_state(payload):
-    try:
-        RUN_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        RUN_STATE_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    except Exception:
-        pass
+  local payload
+  printf -v payload '{\n  "status": "normal",\n  "stage": "%s",\n  "progress": %s,\n  "message": "%s"\n}' \
+    "$(json_escape "${stage_id}")" \
+    "${progress}" \
+    "$(json_escape "${msg}")"
+  write_state_file "${payload}"
 
+  if [ "${stage_id}" = "ready" ] || [ "${stage_id}" = "desktop-ready" ]; then
+    run_plymouth_cmd quit
+  fi
+}
 
-def handle_stage(stage_id):
-    if stage_id not in STAGES:
-        sys.stderr.write(f"Unknown boot stage: {stage_id}\n")
-        sys.exit(1)
+handle_failure() {
+  local unit_name="$1"
+  local safe_code="${2:-}"
+  local title=""
+  local message=""
+  local code=""
 
-    info = STAGES[stage_id]
-    progress = info["progress"]
-    msg = info["message"]
+  case "${unit_name}" in
+    meoarch-installer.service)
+      title="Installer Failure"
+      message="MeoArch Installer could not be launched."
+      code="ERR_INSTALLER_LAUNCH_FAILED"
+      ;;
+    NetworkManager.service)
+      title="Network Service Error"
+      message="NetworkManager failed to start during boot."
+      code="ERR_NETWORK_SERVICE_FAILED"
+      ;;
+    plasmalogin.service)
+      title="Desktop Session Error"
+      message="Display manager failed to initialize."
+      code="ERR_DESKTOP_INIT_FAILED"
+      ;;
+    *)
+      title="System Service Error"
+      message="A critical system service failed to start during boot."
+      code="ERR_SYSTEM_SERVICE_FAILED"
+      ;;
+  esac
 
-    # 1. Update Plymouth progress & message
-    run_plymouth_cmd("update", f"--progress={progress}")
-    run_plymouth_cmd("display-message", f"--text={msg}")
+  if [ -n "${safe_code}" ]; then
+    code="${safe_code}"
+  fi
 
-    # 2. Record state for auditing
-    state = {
-        "status": "normal",
-        "stage": stage_id,
-        "progress": progress,
-        "message": msg,
-    }
-    record_state(state)
+  local display_text="ERROR: ${title} - ${message}"
+  run_plymouth_cmd display-message "--text=${display_text}"
+  run_plymouth_cmd message "--text=${display_text}"
 
-    if stage_id in ("ready", "desktop-ready"):
-        # Quit plymouth cleanly on ready
-        run_plymouth_cmd("quit")
+  local payload
+  printf -v payload '{\n  "status": "failed",\n  "unit": "%s",\n  "code": "%s",\n  "title": "%s",\n  "message": "%s"\n}' \
+    "$(json_escape "${unit_name}")" \
+    "$(json_escape "${code}")" \
+    "$(json_escape "${title}")" \
+    "$(json_escape "${message}")"
+  write_state_file "${payload}"
+}
 
+if [ "$#" -lt 1 ]; then
+  printf 'Usage: meo-boot-status stage <stage-id> | failure <unit_name> [safe_code]\n'
+  exit 1
+fi
 
-def handle_failure(unit_name, safe_code=None):
-    fail_info = FAILURES.get(unit_name, DEFAULT_FAILURE)
-    title = fail_info["title"]
-    message = fail_info["message"]
-    code = safe_code or fail_info["code"]
-
-    # Keep unit/code in the JSON audit state. Plymouth should show a concise
-    # human-facing failure instead of an internal colon-delimited debug record.
-    display_text = f"ERROR: {title} - {message}"
-    run_plymouth_cmd("display-message", f"--text={display_text}")
-    run_plymouth_cmd("message", f"--text={display_text}")
-
-    state = {
-        "status": "failed",
-        "unit": unit_name,
-        "code": code,
-        "title": title,
-        "message": message,
-    }
-    record_state(state)
-
-
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: meo-boot-status stage <stage-id> | failure <unit_name> [safe_code]")
-        sys.exit(1)
-
-    action = sys.argv[1]
-    if action == "stage" and len(sys.argv) >= 3:
-        handle_stage(sys.argv[2])
-    elif action == "failure" and len(sys.argv) >= 3:
-        unit_name = sys.argv[2]
-        safe_code = sys.argv[3] if len(sys.argv) >= 4 else None
-        handle_failure(unit_name, safe_code)
-    else:
-        print("Invalid arguments.")
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
+action="$1"
+if [ "${action}" = "stage" ] && [ "$#" -ge 2 ]; then
+  handle_stage "$2"
+elif [ "${action}" = "failure" ] && [ "$#" -ge 2 ]; then
+  handle_failure "$2" "${3:-}"
+else
+  printf 'Invalid arguments.\n'
+  exit 1
+fi

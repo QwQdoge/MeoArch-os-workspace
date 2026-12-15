@@ -574,7 +574,9 @@ Item {
                 MeoListItem {
                     width: parent.width
                     implicitHeight: frame.dp(44)
-                    headline: qsTr("Live environment: Cage kiosk, not KDE Plasma")
+                    headline: frame.desktopLive
+                              ? qsTr("Live environment: KDE Plasma desktop")
+                              : qsTr("Live environment: Cage kiosk, not KDE Plasma")
                     leadingIcon: "fullscreen"
                     interactive: false
                 }

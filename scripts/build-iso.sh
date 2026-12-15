@@ -4,7 +4,9 @@ set -Eeuo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 projects_root="$(cd "${repo_root}/.." && pwd)"
 cd "${repo_root}"
-meoui_source="${MEOUI_SOURCE_DIR:-${projects_root}/meo-ui}"
+meoui_default="${projects_root}/MeoUI"
+[ -d "${meoui_default}" ] || meoui_default="${projects_root}/meo-ui"
+meoui_source="${MEOUI_SOURCE_DIR:-${meoui_default}}"
 if [ ! -f "${meoui_source}/CMakeLists.txt" ] && [ -f "${projects_root}/MeoUI/CMakeLists.txt" ]; then
   meoui_source="${projects_root}/MeoUI"
 fi

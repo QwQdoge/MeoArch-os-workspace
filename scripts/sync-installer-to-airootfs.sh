@@ -4,7 +4,9 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 projects_root="$(cd "${repo_root}/.." && pwd)"
 meo_kde_src="${projects_root}/meo-kde"
-meoui_source="${MEOUI_SOURCE_DIR:-${projects_root}/meo-ui}"
+meoui_default="${projects_root}/MeoUI"
+[ -d "${meoui_default}" ] || meoui_default="${projects_root}/meo-ui"
+meoui_source="${MEOUI_SOURCE_DIR:-${meoui_default}}"
 if [ ! -f "${meoui_source}/CMakeLists.txt" ] && [ -f "${projects_root}/MeoUI/CMakeLists.txt" ]; then
   meoui_source="${projects_root}/MeoUI"
 fi
@@ -109,14 +111,26 @@ MEOUI_SOURCE_DIR="${meoui_source}" \
   "${meo_kde_src}/scripts/validate.sh"
 fi
 
-cmake "${cmake_refresh_args[@]}" -S "${repo_root}/installer/live-system" -B "${meosystem_live_build}" \
+sync_gen_args=()
+if command -v ninja >/dev/null 2>&1; then
+  sync_gen_args=(-G Ninja)
+  for cached_dir in "${meosystem_live_build}" "${meokde_native_build}"; do
+    if [ -f "${cached_dir}/CMakeCache.txt" ] && ! grep -q '^CMAKE_GENERATOR:INTERNAL=Ninja$' "${cached_dir}/CMakeCache.txt"; then
+      rm -rf "${cached_dir}"
+    fi
+  done
+fi
+sync_parallel="${MEO_BUILD_PARALLEL_LEVEL:-$(nproc)}"
+cmake "${sync_gen_args[@]}" "${cmake_refresh_args[@]}" -S "${repo_root}/installer/live-system" -B "${meosystem_live_build}" \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMEO_KDE_SOURCE_DIR="${meo_kde_src}"
-cmake --build "${meosystem_live_build}" --parallel "${MEO_BUILD_PARALLEL_LEVEL:-1}"
-cmake "${cmake_refresh_args[@]}" -S "${meo_kde_src}/native" -B "${meokde_native_build}" \
+cmake --build "${meosystem_live_build}" --parallel "${sync_parallel}"
+cmake "${sync_gen_args[@]}" "${cmake_refresh_args[@]}" -S "${meo_kde_src}/native" -B "${meokde_native_build}" \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMEOUI_SOURCE_DIR="${meoui_source}" \
-  -DMEO_BUILD_STANDALONE_DOCK=OFF
+  -DMEO_BUILD_STANDALONE_DOCK=OFF \
+  -DMEOUI_BUILD_SHOWCASE=OFF \
+  -DBUILD_TESTING=OFF
 cmake --build "${meokde_native_build}" --target meo-polkit-agent \
-  --parallel "${MEO_BUILD_PARALLEL_LEVEL:-1}"
+  --parallel "${sync_parallel}"
 
 # The desktop runtime (MeoUI, MeoKDE, Meo.System, themes, plasmoids, session
 # defaults, window decoration/style, helper tools and their user units) is owned
@@ -190,7 +204,19 @@ else
   exit 1
 fi
 install -Dm644 "${installer_src}/CMakeLists.txt" "${installer_dst}/CMakeLists.txt"
-cp -a "${repo_root}/assets" "${installer_dst}/assets"
+rm -rf "${installer_dst}/assets"
+for rel_asset in \
+  "fonts/Comfortaa/Comfortaa-VariableFont_wght.ttf" \
+  "fonts/Comfortaa/OFL.txt" \
+  "fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf" \
+  "fonts/Roboto/OFL.txt" \
+  "fonts/Material_Symbols_Outlined,Material_Symbols_Rounded,Material_Symbols_Sharp/Material_Symbols_Rounded/static/MaterialSymbolsRounded_28pt-Regular.ttf" \
+  "fonts/Material_Symbols_Outlined,Material_Symbols_Rounded,Material_Symbols_Sharp/Material_Symbols_Rounded/LICENSE.txt" \
+  "icons/Logo.png" \
+  "icons/Logo.svg" \
+  "wallpapers/installer_background.png"; do
+  install -Dm644 "${repo_root}/assets/${rel_asset}" "${installer_dst}/assets/${rel_asset}"
+done
 find "${installer_dst}/backend" -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod 755 {} +
 find "${installer_dst}/data" -type f -exec chmod 644 {} +
 

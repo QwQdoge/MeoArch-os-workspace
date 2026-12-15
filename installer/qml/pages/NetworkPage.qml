@@ -36,21 +36,21 @@ PageFrame {
         // One status line for the whole page; the recheck action lives with it.
         InfoBanner {
             width: parent.width
-            readonly property string state: page.controller ? page.controller.networkState : "unknown"
-            title: state === "online" ? qsTr("Connected to the Internet")
-                   : state === "checking" ? qsTr("Checking the connection…")
-                   : state === "repository" ? qsTr("Connected, but the MeoArch package source is not reachable")
-                   : state === "portal" ? qsTr("This network needs you to sign in")
-                   : state === "no-interface" ? qsTr("Not connected")
+            readonly property string networkStatus: page.controller ? page.controller.networkState : "unknown"
+            title: networkStatus === "online" ? qsTr("Connected to the Internet")
+                   : networkStatus === "checking" ? qsTr("Checking the connection…")
+                   : networkStatus === "repository" ? qsTr("Connected, but the MeoArch package source is not reachable")
+                   : networkStatus === "portal" ? qsTr("This network needs you to sign in")
+                   : networkStatus === "no-interface" ? qsTr("Not connected")
                    : qsTr("Internet access not confirmed")
             message: (page.controller ? page.controller.networkDetail : qsTr("Network status is unavailable."))
-                     + (state === "no-interface" ? " " + qsTr("Choose a Wi-Fi network below or plug in a cable.")
-                        : state === "offline" || state === "repository"
+                     + (networkStatus === "no-interface" ? " " + qsTr("Choose a Wi-Fi network below or plug in a cable.")
+                        : networkStatus === "offline" || networkStatus === "repository"
                           ? " " + qsTr("You can keep going; downloads are tried again before installation starts.")
                           : "")
-            tone: state === "online" ? "success"
-                  : state === "no-interface" ? "error"
-                  : state === "checking" ? "info" : "warning"
+            tone: networkStatus === "online" ? "success"
+                  : networkStatus === "no-interface" ? "error"
+                  : networkStatus === "checking" ? "info" : "warning"
         }
         MeoButton {
             visible: page.controller && page.controller.networkState !== "online"

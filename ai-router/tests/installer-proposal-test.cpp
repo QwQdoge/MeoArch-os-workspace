@@ -89,7 +89,8 @@ int main(int argc, char **argv)
 
     // Log reading is bounded to the requested tail.
     QFile log(logFile);
-    log.open(QIODevice::WriteOnly);
+    if (!log.open(QIODevice::WriteOnly))
+        return fail(99, "unable to open install log");
     for (int i = 0; i < 100; ++i)
         log.write(QByteArray("line ") + QByteArray::number(i) + '\n');
     log.close();

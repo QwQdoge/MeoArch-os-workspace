@@ -155,7 +155,7 @@ class LiveBootContractTests(unittest.TestCase):
         self.assertIn("nmcli", motd)
         self.assertNotIn("iwctl", motd)
         self.assertNotIn("wiki.archlinux.org/title/Installation_guide", motd)
-        self.assertIn('display_text = f"ERROR: {title} - {message}"', status)
+        self.assertIn('ERROR: ${title} - ${message}', status)
         self.assertNotIn('ERROR:{unit_name}:{code}', status)
 
     def test_networkmanager_does_not_compete_with_standalone_iwd(self):

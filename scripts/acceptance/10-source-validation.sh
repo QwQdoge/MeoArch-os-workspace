@@ -25,7 +25,9 @@ esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 projects_root="$(cd "${repo_root}/.." && pwd)"
-meoui_source="${MEOUI_SOURCE_DIR:-${projects_root}/meo-ui}"
+meoui_default="${projects_root}/MeoUI"
+[ -d "${meoui_default}" ] || meoui_default="${projects_root}/meo-ui"
+meoui_source="${MEOUI_SOURCE_DIR:-${meoui_default}}"
 if [ ! -f "${meoui_source}/CMakeLists.txt" ] && [ -f "${projects_root}/MeoUI/CMakeLists.txt" ]; then
   meoui_source="${projects_root}/MeoUI"
 fi
@@ -288,7 +290,7 @@ grep -Fq -- '--autologin root' meoarch-os/airootfs/etc/systemd/system/getty@tty1
 for unit in systemd-networkd.service systemd-networkd.socket systemd-networkd-varlink.socket systemd-networkd-varlink-metrics.socket systemd-networkd-resolve-hook.socket; do
   test "$(readlink "meoarch-os/airootfs/etc/systemd/system/${unit}")" = '/dev/null'
 done
-grep -q '^PLYMOUTH_COMMAND_TIMEOUT_SECONDS = 1$' installer/bin/meo-boot-status
+grep -Eq '^PLYMOUTH_COMMAND_TIMEOUT_SECONDS[[:space:]]*=[[:space:]]*1$' installer/bin/meo-boot-status
 for milestone in early storage services; do
   grep -q '^TimeoutStartSec=5s$' "installer/data/systemd/meo-boot-${milestone}.service"
 done

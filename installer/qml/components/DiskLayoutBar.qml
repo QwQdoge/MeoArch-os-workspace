@@ -10,10 +10,10 @@ Column {
     id: bar
     property string caption: ""
     property var segments: []
-    property real scale: MeoTheme.globalScale
-    spacing: 8 * scale
+    property real uiScale: MeoTheme.globalScale
+    spacing: 8 * uiScale
 
-    function dp(value) { return value * scale }
+    function dp(value) { return value * uiScale }
     function roleColor(role) {
         if (role === "root") return MeoTheme.primary
         if (role === "home") return MeoTheme.tertiary
