@@ -44,6 +44,8 @@ MEO_DESKTOP_PACKAGES = [
     # profile: all from the Arch official repositories, so Archinstall can
     # install them before the Meo repository is configured.
     "firefox",                    # a working browser on first boot
+    "fastfetch",                  # system information with MeoArch branding
+    "lsb-release",                # standard lsb_release identity command
     "noto-fonts",                 # Latin/Greek/Cyrillic coverage
     "noto-fonts-cjk",             # Chinese, Japanese and Korean text
     "noto-fonts-emoji",           # colour emoji

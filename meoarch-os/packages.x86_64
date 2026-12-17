@@ -58,6 +58,7 @@ espeakup
 ethtool
 exfatprogs
 f2fs-tools
+fastfetch
 fatresize
 foot-terminfo
 fsarchiver
@@ -85,6 +86,7 @@ linux-atm
 linux-firmware
 linux-firmware-marvell
 livecd-sounds
+lsb-release
 lsscsi
 lvm2
 lynis

@@ -94,6 +94,7 @@ class TargetBootTests(unittest.TestCase):
         self.assertIn("/usr/bin/grub-mkconfig -o /boot/grub/grub.cfg", calls)
         self.assertIn("/usr/bin/mkinitcpio -P", calls)
         self.assertIn("/usr/bin/lsinitcpio /boot/initramfs-linux.img", calls)
+        self.assertIn('GRUB_DISTRIBUTOR="MeoArch"', grub_defaults)
         self.assertIn("GRUB_TIMEOUT=3", grub_defaults)
         self.assertIn('GRUB_TERMINAL_OUTPUT="gfxterm"', grub_defaults)
         self.assertIn('GRUB_COLOR_NORMAL="light-gray/black"', grub_defaults)

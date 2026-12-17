@@ -70,6 +70,38 @@ install -m644 "$os_release_template" "$os_release_stage"
 }
 mv -f "$os_release_stage" "${target_root}/etc/os-release"
 
+# Apply optional MeoArch system identity and fastfetch branding templates
+# when packaged by meo-desktop, without dereferencing pre-existing symlinks.
+for system_file in lsb-release issue; do
+  system_template="${target_root}/usr/share/meo-desktop/${system_file}"
+  if [ -s "$system_template" ] && [ ! -L "$system_template" ] && [ ! -d "${target_root}/etc/${system_file}" ]; then
+    system_stage="$(mktemp "${target_root}/etc/.meo-${system_file}.XXXXXX")"
+    install -m644 "$system_template" "$system_stage"
+    mv -f "$system_stage" "${target_root}/etc/${system_file}"
+  fi
+done
+fastfetch_template="${target_root}/usr/share/meo-desktop/fastfetch/config.jsonc"
+if [ -s "$fastfetch_template" ] && [ ! -L "$fastfetch_template" ]; then
+  install_file 644 "$fastfetch_template" "${target_root}/etc/xdg/fastfetch/config.jsonc"
+fi
+
+# Keep MeoArch OS identity across upstream filesystem/lsb-release upgrades.
+install -d -m755 "${target_root}/etc/pacman.d/hooks"
+cat >"${target_root}/etc/pacman.d/hooks/90-meoarch-branding.hook" <<'EOF'
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+
+[Action]
+Description = Preserving MeoArch OS identity...
+When = PostTransaction
+Exec = /bin/sh -eu -c 'for f in os-release lsb-release issue; do src="/usr/share/meo-desktop/$f"; dst="/etc/$f"; if [ -s "$src" ] && [ ! -L "$src" ] && [ ! -d "$dst" ]; then tmp="$(mktemp "/etc/.meo-$f.XXXXXX")"; install -m644 "$src" "$tmp"; mv -f "$tmp" "$dst"; fi; done'
+EOF
+chmod 644 "${target_root}/etc/pacman.d/hooks/90-meoarch-branding.hook"
+
 # The package provides the executable; this target-owned entry starts the
 # independent first-login flow for every user.  meo-welcome itself stores the
 # explicit Skip/Done decision in that user's settings and exits thereafter.
@@ -110,6 +142,7 @@ if path.is_symlink():
     raise SystemExit("Target GRUB defaults must be a regular file")
 text = path.read_text(encoding="utf-8")
 updates = {
+    "GRUB_DISTRIBUTOR": '"MeoArch"',
     "GRUB_TIMEOUT": "3",
     "GRUB_TIMEOUT_STYLE": "menu",
     "GRUB_TERMINAL_OUTPUT": '"gfxterm"',
