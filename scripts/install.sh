@@ -313,6 +313,9 @@ bootstrap_trust() {
 build_bootstrap_pacman_conf() {
   local output="$1"
   cat /etc/pacman.conf >"${output}"
+  if ! grep -q '^DisableDownloadTimeout$' "${output}"; then
+    sed -i '/^\[options\]$/a DisableDownloadTimeout' "${output}"
+  fi
   cat >>"${output}" <<EOF
 
 [meo]

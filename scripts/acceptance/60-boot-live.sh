@@ -63,6 +63,7 @@ vm_memory="${MEOARCH_VM_MEMORY_MIB:-4096}"
 }
 display_mode="${MEOARCH_QEMU_DISPLAY:-gtk}"
 qemu_gl="${MEOARCH_QEMU_GL:-on}"
+qemu_vga="${MEOARCH_QEMU_VGA:-auto}"
 vm_width="${MEOARCH_VM_WIDTH:-1920}"
 vm_height="${MEOARCH_VM_HEIGHT:-1080}"
 vm_name="${MEOARCH_VM_NAME:-MeoArch Acceptance}"
@@ -74,6 +75,17 @@ esac
 case "${qemu_gl}" in
   on|off) ;;
   *) echo "MEOARCH_QEMU_GL must be on or off." >&2; exit 2 ;;
+esac
+case "${qemu_vga}" in
+  auto)
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+      qemu_vga="std"
+    else
+      qemu_vga="virtio"
+    fi
+    ;;
+  virtio|std) ;;
+  *) echo "MEOARCH_QEMU_VGA must be auto, virtio, or std." >&2; exit 2 ;;
 esac
 case "${vm_width}x${vm_height}" in
   *[!0-9x]*|x*|*x) echo "MEOARCH_VM_WIDTH and MEOARCH_VM_HEIGHT must be positive integers." >&2; exit 2 ;;
@@ -135,12 +147,20 @@ if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
   accel_args=(-enable-kvm -cpu host)
 fi
 
-display_args=(-device "virtio-vga-gl,xres=${vm_width},yres=${vm_height}" -display "${display_mode},gl=on")
-if [ "${qemu_gl}" = "off" ]; then
-  display_args=(-device "virtio-vga,xres=${vm_width},yres=${vm_height}" -display "${display_mode}")
-fi
-if [ "${display_mode}" = "none" ]; then
-  display_args=(-device "virtio-vga,xres=${vm_width},yres=${vm_height}" -display none)
+if [ "${qemu_vga}" = "std" ]; then
+  if [ "${display_mode}" = "none" ]; then
+    display_args=(-vga std -display none)
+  else
+    display_args=(-vga std -display "${display_mode}")
+  fi
+else
+  display_args=(-device "virtio-vga-gl,xres=${vm_width},yres=${vm_height}" -display "${display_mode},gl=on")
+  if [ "${qemu_gl}" = "off" ]; then
+    display_args=(-device "virtio-vga,xres=${vm_width},yres=${vm_height}" -display "${display_mode}")
+  fi
+  if [ "${display_mode}" = "none" ]; then
+    display_args=(-device "virtio-vga,xres=${vm_width},yres=${vm_height}" -display none)
+  fi
 fi
 
 rng_args=()

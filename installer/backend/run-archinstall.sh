@@ -514,8 +514,22 @@ if ! mv -f "${confirm_file}" "${consumed_confirm_file}"; then
   exit 3
 fi
 confirmation_consumed=true
+ensure_resilient_pacman_conf() {
+  local conf="$1"
+  [ -f "${conf}" ] && [ ! -L "${conf}" ] || return 0
+  if ! grep -q '^DisableDownloadTimeout$' "${conf}"; then
+    sed -i '/^\[options\]$/a DisableDownloadTimeout' "${conf}"
+  fi
+  if grep -q '^#ParallelDownloads' "${conf}"; then
+    sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' "${conf}"
+  elif ! grep -q '^ParallelDownloads' "${conf}"; then
+    sed -i '/^\[options\]$/a ParallelDownloads = 5' "${conf}"
+  fi
+}
+
 # Archinstall partitions and installs the base system in one long command, so
 # report it as one stage instead of two back-to-back events.
+ensure_resilient_pacman_conf /etc/pacman.conf
 progress "installing_base" 10 "Partitioning the selected disk and installing the base system"
 destructive_started=true
 archinstall --silent --config "${config_file}" --creds "${creds_file}" 2>&1 | tee -a "${log_file}"
@@ -539,6 +553,7 @@ esac
 progress "configuring_meo_repository" 70 "Configuring the selected signed Meo repository"
 "${installer_root}/backend/configure-meo-repository.sh" \
   "${target_root}" "${generated_dir}" "${installer_root}/bootstrap" 2>&1 | tee -a "${log_file}"
+ensure_resilient_pacman_conf "${target_root}/etc/pacman.conf"
 mapfile -t meo_packages < <(python3 - "${install_plan}" <<'PY'
 import json,sys
 payload=json.load(open(sys.argv[1], encoding='utf-8'))

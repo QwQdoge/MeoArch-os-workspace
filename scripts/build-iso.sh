@@ -165,6 +165,14 @@ mkdir -p "${baseline_profile}" "${staged_profile}"
 git archive --format=tar HEAD meoarch-os | tar -x -C "${baseline_profile}" --strip-components=1
 cp -a "${baseline_profile}/." "${staged_profile}/"
 sed -i -e "s/iso_version=\".*\"/iso_version=\"$(date -u +%Y.%m.%d-%H%M%S)\"/g" "${staged_profile}/profiledef.sh"
+squashfs_procs="${MEOARCH_SQUASHFS_PROCESSORS:-}"
+if [ -z "${squashfs_procs}" ]; then
+  host_cpus="$(nproc 2>/dev/null || echo 1)"
+  squashfs_procs=$(( host_cpus > 4 ? 4 : host_cpus ))
+fi
+if [[ "${squashfs_procs}" =~ ^[1-9][0-9]*$ ]]; then
+  sed -i -e "s/'-processors' '1'/'-processors' '${squashfs_procs}'/g" "${staged_profile}/profiledef.sh"
+fi
 "${repo_root}/scripts/stage-build-keyring.sh" \
   "${staged_profile}" "${repo_root}/installer/bootstrap" \
   "${log_dir}/build-keyring-provenance.tsv"
@@ -308,6 +316,9 @@ rm -f /root/meoarch-profiledef.sh
 EOF
 chmod 755 "${airootfs_root}/root/customize_airootfs.sh"
 
+if ! grep -q '^DisableDownloadTimeout$' "${staged_profile}/pacman.conf"; then
+  sed -i '/^\[options\]$/a DisableDownloadTimeout' "${staged_profile}/pacman.conf"
+fi
 mapfile -t before_isos < <(find "${out_dir}" -maxdepth 1 -type f -name '*.iso' -print)
 mkarchiso -v -w "${work_dir}" -o "${out_dir}" "${staged_profile}"
 mapfile -t after_isos < <(find "${out_dir}" -maxdepth 1 -type f -name '*.iso' -print)

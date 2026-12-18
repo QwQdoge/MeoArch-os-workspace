@@ -53,13 +53,28 @@ report="${evidence_dir}/environment.txt"
   fi
   echo "architecture=$(uname -m)"
   for tool in mkarchiso qemu-system-x86_64 qemu-img cmake ninja pkg-config \
-    xorriso unsquashfs readelf objdump sha256sum; do
+    xorriso unsquashfs readelf objdump sha256sum grub-install lsinitcpio; do
     if command -v "${tool}" >/dev/null 2>&1; then
       echo "${tool}=$(command -v "${tool}")"
     else
       echo "${tool}=MISSING"
     fi
   done
+  if python3 -c 'import PySide6' >/dev/null 2>&1; then
+    echo "python_pyside6=available"
+  else
+    echo "python_pyside6=MISSING"
+  fi
+  if locale -a 2>/dev/null | grep -qiE '^zh_CN\.utf-?8$'; then
+    echo "locale_zh_cn_utf8=available"
+  else
+    echo "locale_zh_cn_utf8=MISSING"
+  fi
+  if [ -f "${projects_root}/meo-kde/third_party/kde-plasma6-widgets/LICENSE" ]; then
+    echo "meo_kde_widgets_submodule=present"
+  else
+    echo "meo_kde_widgets_submodule=MISSING"
+  fi
   if [ -e /dev/kvm ]; then
     echo "kvm=$(stat -c '%A %U:%G %n' /dev/kvm)"
   else
@@ -79,12 +94,24 @@ report="${evidence_dir}/environment.txt"
     sed 's/^/ovmf_code=/'
 } | tee "${report}"
 
-for required in mkarchiso qemu-system-x86_64 qemu-img xorriso unsquashfs readelf; do
+for required in mkarchiso qemu-system-x86_64 qemu-img xorriso unsquashfs readelf grub-install lsinitcpio; do
   command -v "${required}" >/dev/null 2>&1 || {
     echo "FAIL: missing ${required}" >&2
     exit 1
   }
 done
+python3 -c 'import PySide6' >/dev/null 2>&1 || {
+  echo "FAIL: missing Python PySide6 (install pyside6 for meo-kde icon tests)" >&2
+  exit 1
+}
+locale -a 2>/dev/null | grep -qiE '^zh_CN\.utf-?8$' || {
+  echo "FAIL: missing zh_CN.UTF-8 locale (enable zh_CN.UTF-8 in /etc/locale.gen and run locale-gen)" >&2
+  exit 1
+}
+[ -f "${projects_root}/meo-kde/third_party/kde-plasma6-widgets/LICENSE" ] || {
+  echo "FAIL: meo-kde submodule third_party/kde-plasma6-widgets is not initialized (run git -C ${projects_root}/meo-kde submodule update --init --recursive)" >&2
+  exit 1
+}
 find /usr/share/edk2 /usr/share/OVMF -type f -name 'OVMF_CODE*.fd' -print -quit 2>/dev/null |
   grep -q . || { echo "FAIL: OVMF firmware is missing" >&2; exit 1; }
 
