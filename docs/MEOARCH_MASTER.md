@@ -14,6 +14,7 @@
 - **主文档（本文件）：怎么用。** 各个产品和接口怎么使用，以及去哪里找。
 - **各项目自己的文档（`README.md`、`AGENTS.md`、`docs/`）：怎么做这个项目。** 构建、测试、贡献和内部约定。
 - **账号 API 怎么用**：<https://meoarch.org/docs/guide/account-api.html>（Markdown 版 <https://meoarch.org/docs/guide/account-api.md>）。基础地址 `https://api.meoarch.org/v1`，授权用 Meo Account OAuth 2.1（授权码 + S256 PKCE），令牌 scope 为 `meo:read` / `meo:write`。接口的实现和维护细节见 meo-api 仓库的 `docs/api-reference.md`。
+- **组件官方命名与文档结构规范**：[component-naming-and-docs-guide.md](component-naming-and-docs-guide.md)（组件官方名/ID 总表的唯一权威来源、三级命名标准、文档防膨胀规则）。
 - 使用要求（系统、Meo AI、各应用）：<https://meoarch.org/docs/guide/requirements.html>。
 - **主站文档是“怎么用”的完整入口**：<https://meoarch.org/docs/>（给 AI 代理：<https://meoarch.org/llms.txt>）。
   - 项目总览与安装：[总览](https://meoarch.org/docs/guide/projects.html)、[安装指南](https://meoarch.org/docs/guide/install.html)
