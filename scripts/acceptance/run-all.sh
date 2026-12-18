@@ -28,6 +28,8 @@ case "${1:-}" in
 esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=../lib/meo-cli-ui.sh
+source "${repo_root}/scripts/lib/meo-cli-ui.sh"
 projects_root="$(cd "${repo_root}/.." && pwd)"
 default_outputs_root="${MEO_OUTPUT_ROOT:-${projects_root}/outputs}/meo-arch-os-workspace"
 outputs_root="${MEOARCH_OUTPUT_ROOT:-${default_outputs_root}}"
@@ -48,11 +50,14 @@ mkdir -p "${MEOARCH_RUN_DIR}"
 summary="${MEOARCH_RUN_DIR}/summary.md"
 overall=0
 
+meo_ui_init "MeoArch Acceptance Suite" "Run ${run_id}" 6
+
 run_stage() {
   local name="$1"
   shift
-  echo "Running ${name}..."
-  if "$@"; then
+  local stage_log="${MEOARCH_RUN_DIR}/${name}.stage.log"
+  MEO_UI_LOG_FILE="${stage_log}"
+  if meo_ui_run "Stage: ${name}" "$@"; then
     printf '%s|PASS\n' "${name}" >>"${MEOARCH_RUN_DIR}/stages.txt"
   else
     status=$?
@@ -69,8 +74,15 @@ if [ -f "${MEOARCH_RUN_DIR}/iso/iso-path.txt" ]; then
   run_stage iso-inspection "${repo_root}/scripts/acceptance/40-inspect-iso.sh"
   run_stage vm-disk "${repo_root}/scripts/acceptance/50-create-vm.sh"
 else
+  meo_ui_step "Stage: iso-inspection"
+  meo_ui_step_skip "ISO not produced"
+  meo_ui_step "Stage: vm-disk"
+  meo_ui_step_skip "ISO not produced"
   printf 'iso-inspection|SKIPPED\nvm-disk|SKIPPED\n' >>"${MEOARCH_RUN_DIR}/stages.txt"
 fi
+
+meo_ui_artifact "Summary" "${summary}"
+meo_ui_summary
 
 {
   echo "# MeoArch Acceptance Test"

@@ -113,3 +113,6 @@ private-keys-v1.d/
 .DS_Store
 Thumbs.db
 node_modules/
+
+!scripts/lib/
+!scripts/lib/**

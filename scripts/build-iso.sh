@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/meo-cli-ui.sh
+source "${repo_root}/scripts/lib/meo-cli-ui.sh"
 projects_root="$(cd "${repo_root}/.." && pwd)"
 cd "${repo_root}"
 meoui_default="${projects_root}/MeoUI"
@@ -316,11 +318,15 @@ rm -f /root/meoarch-profiledef.sh
 EOF
 chmod 755 "${airootfs_root}/root/customize_airootfs.sh"
 
+meo_ui_init "MeoArch ISO Builder" "ArchISO live image pipeline" 3
+meo_ui_step "Prepare profile, pacman config, and SquashFS staging"
 if ! grep -q '^DisableDownloadTimeout$' "${staged_profile}/pacman.conf"; then
   sed -i '/^\[options\]$/a DisableDownloadTimeout' "${staged_profile}/pacman.conf"
 fi
+meo_ui_step_done
 mapfile -t before_isos < <(find "${out_dir}" -maxdepth 1 -type f -name '*.iso' -print)
-mkarchiso -v -w "${work_dir}" -o "${out_dir}" "${staged_profile}"
+meo_ui_run "Build Live ISO with mkarchiso" mkarchiso -v -w "${work_dir}" -o "${out_dir}" "${staged_profile}"
+meo_ui_step "Verify ISO output and SHA-256 checksum"
 mapfile -t after_isos < <(find "${out_dir}" -maxdepth 1 -type f -name '*.iso' -print)
 
 iso_path=""
@@ -350,6 +356,10 @@ fi
 iso_size="$(stat -c '%s' "${iso_path}")"
 iso_sha256="$(sha256sum "${iso_path}" | awk '{print $1}')"
 printf '%s  %s\n' "${iso_sha256}" "$(basename "${iso_path}")" >"${log_dir}/sha256.txt"
+meo_ui_step_done "${iso_size} bytes"
+meo_ui_artifact "Live ISO" "${iso_path}"
+meo_ui_artifact "SHA-256" "${log_dir}/sha256.txt"
+meo_ui_summary
 
 echo "SUCCESS"
 echo "ISO: ${iso_path}"

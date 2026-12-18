@@ -2,6 +2,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib/meo-cli-ui.sh
+source "${repo_root}/scripts/lib/meo-cli-ui.sh"
 build_root="${MEOARCH_BUILD_ROOT:-${repo_root}/build}"
 build_root="$(realpath -m -- "${build_root}")"
 outputs_tmp_root="$(realpath -m -- "${MEO_OUTPUT_ROOT:-${repo_root}/../outputs}/meo-arch-os-workspace/tmp")"
@@ -45,12 +47,18 @@ ccache_args=()
 if command -v ccache >/dev/null 2>&1; then
   ccache_args+=("-DCMAKE_CXX_COMPILER_LAUNCHER=ccache")
 fi
-cmake -S "${repo_root}/installer" -B "${build_dir}" -G Ninja \
-  "-DCMAKE_BUILD_TYPE=${build_type}" \
-  -DMEOUI_BUILD_SHOWCASE=OFF \
-  -DBUILD_TESTING=OFF \
-  "${ccache_args[@]}" \
-  "${qml_cachegen_args[@]}"
-cmake --build "${build_dir}" --parallel "${MEO_BUILD_PARALLEL_LEVEL:-$(nproc)}"
+meo_ui_init "MeoArch Installer Build" "Native installer host + MeoUI runtime (${build_type})" 3
+meo_ui_run "Configure CMake (Ninja)" \
+  cmake -S "${repo_root}/installer" -B "${build_dir}" -G Ninja \
+    "-DCMAKE_BUILD_TYPE=${build_type}" \
+    -DMEOUI_BUILD_SHOWCASE=OFF \
+    -DBUILD_TESTING=OFF \
+    "${ccache_args[@]}" \
+    "${qml_cachegen_args[@]}"
+meo_ui_run "Build native installer & MeoUI runtime" \
+  cmake --build "${build_dir}" --parallel "${MEO_BUILD_PARALLEL_LEVEL:-$(nproc)}"
 rm -rf "${runtime_root}"
-DESTDIR="${runtime_root}" cmake --install "${build_dir}" --prefix /usr
+meo_ui_run "Stage installer runtime root" \
+  env DESTDIR="${runtime_root}" cmake --install "${build_dir}" --prefix /usr
+meo_ui_artifact "Runtime Root" "${runtime_root}"
+meo_ui_summary

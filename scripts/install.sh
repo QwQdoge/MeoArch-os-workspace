@@ -86,9 +86,37 @@ else
   reset=''; bold=''; accent=''; good=''; warn=''; bad=''; muted=''
 fi
 
-section() {
-  printf '\n%s==> %s%s\n' "${accent}" "$1" "${reset}"
+install_step=0
+install_total_steps=6
+
+install_banner() {
+  printf '\n'
+  printf '%s╭──────────────────────────────────────────────────────────────╮%s\n' "${accent}" "${reset}"
+  printf '%s│%s  %s__  __            _             _     %s                      %s│%s\n' "${accent}" "${reset}" "${accent}${bold}" "${reset}" "${accent}" "${reset}"
+  printf '%s│%s  %s|  \\/  | ___  ___ / \\   _ __ ___| |__  %s                      %s│%s\n' "${accent}" "${reset}" "${accent}${bold}" "${reset}" "${accent}" "${reset}"
+  printf '%s│%s  %s| |\\/| |/ _ \\/ _ / _ \\ | '\''__/ __| '\''_ \\ %s                      %s│%s\n' "${accent}" "${reset}" "${accent}${bold}" "${reset}" "${accent}" "${reset}"
+  printf '%s│%s  %s| |  | |  __/ (_) / ___ \\| | | (__| | | |%s                    %s│%s\n' "${accent}" "${reset}" "${accent}${bold}" "${reset}" "${accent}" "${reset}"
+  printf '%s│%s  %s|_|  |_|\\___|\\___/_/   \\_\\_|  \\___|_| |_|%s                   %s│%s\n' "${accent}" "${reset}" "${accent}${bold}" "${reset}" "${accent}" "${reset}"
+  printf '%s│%s  %sMeoArch Desktop Installer%s  %s(%s · %s)%s\n' "${accent}" "${reset}" "${bold}" "${reset}" "${muted}" "${channel}" "${profile}" "${reset}"
+  printf '%s╰──────────────────────────────────────────────────────────────╯%s\n' "${accent}" "${reset}"
 }
+
+section() {
+  install_step=$((install_step + 1))
+  local total="${install_total_steps}"
+  if (( install_step > total )); then total="${install_step}"; fi
+  local pct=$(( install_step * 100 / total ))
+  local width=20
+  local filled=$(( install_step * width / total ))
+  local empty=$(( width - filled ))
+  local bar_fill="" bar_empty="" i
+  for (( i = 0; i < filled; ++i )); do bar_fill+="█"; done
+  for (( i = 0; i < empty; ++i )); do bar_empty+="░"; done
+  printf '\n%s[%s%s%s%s]%s %3d%%  %s▸ Step %d/%d%s  %s%s%s\n' \
+    "${muted}" "${accent}" "${bar_fill}" "${muted}" "${bar_empty}" "${reset}" "${pct}" \
+    "${accent}${bold}" "${install_step}" "${total}" "${reset}" "${bold}" "$1" "${reset}"
+}
+install_banner
 
 ok() {
   printf '  %s[ok]%s %s\n' "${good}" "${reset}" "$1"
