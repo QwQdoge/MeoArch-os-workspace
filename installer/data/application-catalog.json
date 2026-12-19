@@ -274,6 +274,31 @@
       }
     },
     {
+      "id": "com.valvesoftware.Steam",
+      "name": "Steam",
+      "summary": "Official PC gaming platform with Proton support for Windows games.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "官方 PC 游戏平台，内置 Proton 兼容层畅玩 Windows 游戏。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "steam",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "steam",
+        "featured": true,
+        "order": 7
+      }
+    },
+    {
       "id": "net.lutris.Lutris",
       "name": "Lutris",
       "summary": "Open-source game launcher for Wine, Steam, and emulators.",
