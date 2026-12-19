@@ -1,12 +1,12 @@
 > 📚 [MeoArch 主文档 / Master Doc](https://github.com/QwQdoge/MeoArch-os-workspace/blob/main/docs/MEOARCH_MASTER.md)：全部仓库地图、操作手册、Cloudflare 清单、全部文档链接。<!-- meoarch-master -->
 
-# MeoArch OS Workspace
+# MeoArch OS Workspace（系统构建与安装工程）
 
-This is the MeoArch ISO integration worktree. It owns the ArchISO profile,
+This is the MeoArch OS Workspace (ISO integration & installer worktree). It owns the ArchISO profile,
 installer, repair tool, ISO-facing configuration, branding assets, and the
 scripts that assemble and validate a candidate image. Shared UI primitives do
-not belong here: reusable QML belongs in the sibling MeoUI project, while
-Plasma-specific integration belongs in MeoKDE.
+not belong here: reusable QML belongs in the sibling `MeoUI` project, while
+Plasma-specific desktop shell integration (Meo Desktop) belongs in `meo-kde`.
 
 Across the project, **MEO = Modern · Expressive · Open**. It is the shared brand
 idea behind MeoArch and its related components: modern in interaction and
@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/QwQdoge/MeoArch-os-workspace/main/s
 
 The bootstrap pins and verifies the public Meo keyring payload, configures the
 selected signed channel, installs the repository-control packages, then installs
-a Meo meta package with pacman. It does **not** clone or build MeoKDE, MeoUI, or
+a Meo meta package with pacman. It does **not** clone or build `meo-kde` (Meo Desktop), `MeoUI`, or
 other Meo component source on the client.
 
 Recommended complete desktop:

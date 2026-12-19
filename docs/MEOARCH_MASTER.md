@@ -159,26 +159,26 @@ WSL 发行版平时是停止状态；从 Windows 调用即自动启动：`wsl.ex
   - Web token：`node tools/export-web-tokens.mjs …`
 - 发布：AUR 包 `meoui-qml`（`yay -Syu meoui-qml`），经 meo-repo 发布；文档由 meoarch-site 重新生成（见 4.9）。
 
-### 4.2 meo-kde — Plasma 6 集成
-- 拥有：Shell、Plasmoid、主题、Meo.System、KDE 原生桥接、桌面默认配置、锁屏/会话集成、Arch 打包定义。依赖 MeoUI，不复制其组件。
+### 4.2 meo-kde — Meo Desktop（Plasma 6 集成）
+- 拥有：桌面壳层（托架 / Shelf、应用启动器 / Launcher、顶栏 / Top Bar、时间与通知中心 / Time & Notification Center、系统菜单 / System Menu、右键菜单 / Context Menu）、MeoStyle、MeoSymbols、App Icon Studio、Meo Dynamic Colors、Meo.System、KDE 原生桥接、桌面默认配置、锁屏/会话集成、Arch 打包定义。依赖 MeoUI，不复制其组件。
 - 安装：`yay -Syu meo-desktop`，或 `curl -fsSL https://raw.githubusercontent.com/QwQdoge/meo-kde/main/bootstrap.sh | bash`（`-y` 免确认、`--dry-run` 试运行）；本地 `./install.sh`。
 - 先读：[README](https://github.com/QwQdoge/meo-kde/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/meo-kde/blob/main/AGENTS.md) · `docs/desktop-architecture.md` · `docs/component-status.md` · `docs/design-system.md`。
 - 验证：脚本 `bash -n`；合同/主题/小部件用 `tests/` 下 unittest（跨领域才跑 `.github/workflows/contracts.yml` 全套）；`native/system/` 变更按 `native-system-build.yml`：`BUILD_TESTING=ON` 配置、构建，再 `QT_QPA_PLATFORM=offscreen ctest`。
 - 发布：meo-repo 打包（`meo-desktop` 等包）。
 
-### 4.3 MeoSettings — 系统设置
-- 拥有：设置应用及其运行时合同；不替代 NetworkManager/BlueZ/PipeWire/KScreen/PowerDevil/KWin/System Settings。
+### 4.3 MeoSettings — 系统设置（Meo Settings）
+- 拥有：Meo Settings 设置应用及其运行时合同；不替代 NetworkManager/BlueZ/PipeWire/KScreen/PowerDevil/KWin/System Settings。
 - 安装：`yay -Syu meo-settings`。先读：[README](https://github.com/QwQdoge/MeoSettings/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/MeoSettings/blob/main/AGENTS.md) · `docs/ARCHITECTURE.md` · `docs/SETTINGS_COVERAGE.md`。
 - 验证（镜像 `.github/workflows/arch-tests.yml`）：先构建 MeoUI 与 Meo.System 依赖 → `BUILD_TESTING=ON` 配置 → `cmake --build build --parallel 2` → `QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 60` → `QT_QPA_PLATFORM=offscreen ./build/meo-settings --smoke`；Welcome 另跑英文与 zh_CN smoke。
 - 本地常有未跟踪的构建产物，提交时只 `git add` 自己改的文件。
 
-### 4.4 OmniStore — 软件商店
+### 4.4 OmniStore — 统一软件商店（OmniStore）
 - 拥有：商店/搜索/安装/更新逻辑、来源与插件模型、Python 后端/守护进程、原生 MeoUI 客户端；`legacy/flutter-ui` 仅为兼容保留，不用于新功能。
 - 安装：`yay -Syu omnistore-bin`。先读：[README](https://github.com/QwQdoge/OmniStore/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/OmniStore/blob/main/AGENTS.md) · `docs/MEO_INTEGRATION.md` · `docs/NATIVE_MEOUI_FRONTEND.md` · `docs/TRANSACTION_RELEASE_CONTRACT.md` · `docs/UNIFIED_UPDATES.md`。
 - 验证：Python：`cd python && python -m pytest -q`；原生 UI：按 `native-quality.yml` 用真实 MeoUI 配置 `src/native-ui/` 并构建目标 `omnistore-native`；Flutter 兼容：`cd legacy/flutter-ui && flutter pub get && flutter analyze && flutter test`。
 - 发布：`native-release.yml` 产出不可变 bundle，经 meo-repo 发布 `omnistore-bin`。
 
-### 4.5 meo-ai — AI 助手
+### 4.5 meo-ai — Meo AI 助手（Meo AI）
 - 拥有：助手与前端、无头助手服务、提供方/代理集成、对 System AI Router 的客户端适配；Newelle 派生引擎仅作迁移兼容。方向：云优先、一个核心、三端一致（桌面/Web/安卓）。
 - 先读：[README](https://github.com/QwQdoge/meo-ai/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/meo-ai/blob/main/AGENTS.md) · `meo/docs/architecture.md` · `meo/docs/unified-platform.md` · `docs/ownership.md`。
 - 验证（按改动面选）：
@@ -188,18 +188,18 @@ WSL 发行版平时是停止状态；从 Windows 调用即自动启动：`wsl.ex
   - UI schema：`node meo/ui-schema/generate.mjs --check`；Web：`meo/web/client` 内 `npm ci && npm run typecheck && npm test && npm run build`；安卓：`meo/android` 内 `./gradlew :app:assembleDebug`
 - 发布：`release.yml` 构建 Windows（安装器+便携 zip）与安卓，挂到一个 Beta GitHub Release（默认草稿）；Linux 走 meo-repo。运行时 prompt 在 `meo/prompts/*.md`，那是程序数据，不是文档。
 
-### 4.6 meo-login-manager — 登录管理器
+### 4.6 meo-login-manager — 登录管理器（Meo Login Manager）
 - KDE Plasma Login Manager（SDDM 衍生）的展示层下游，服务/PAM/认证/会话合同保持上游。分支 **`meo/6.7`**。先读：[README](https://github.com/QwQdoge/meo-login-manager/blob/meo/6.7/README.md) · [AGENTS](https://github.com/QwQdoge/meo-login-manager/blob/meo/6.7/AGENTS.md) · `docs/MEO_FORK_POLICY.md`。
 - 验证（镜像 `arch-build.yml`）：CMake/Ninja `BUILD_TESTING=ON` → 构建 → offscreen `ctest`；greeter 用 staged install + `plasma-login-greeter --test`；改了 Meo 分叉面还要 `cmake -DPROJECT_SOURCE_DIR="$PWD" -DUPSTREAM_BASE=<已评审基线> -P tests/verify-meo-fork-boundary.cmake`（不得为过测试削弱它）。真实 PAM/Wayland 登录必须在项目 VM 验证。
 
-### 4.7 meo-repo — 软件源与发布
+### 4.7 meo-repo — 软件源与发布工程（MeoArch Repo）
 - 拥有：包配方 `packages/`、发布清单 `manifests/`（stable/beta/pending）、校验 `scripts/ ci/ tests/ tools/`、密钥环输入、已跟踪的仓库载荷 `x86_64/`（**不是缓存，别删**）。不拥有组件源码，不得把组件源码塞进来。
 - 先读：[README](https://github.com/QwQdoge/meo-repo/blob/main/README.md) · [AGENTS](https://github.com/QwQdoge/meo-repo/blob/main/AGENTS.md) · [MEOARCH_IMPLEMENTATION_RUNBOOK](https://github.com/QwQdoge/meo-repo/blob/main/docs/MEOARCH_IMPLEMENTATION_RUNBOOK.md)（跨仓库实现与 Arch 发布的唯一可复制手册）· `docs/KEY_MANAGEMENT.md` · `docs/artifact-storage.md` · `docs/AUR.md` · `docs/ISO.md`。
 - 验证（镜像 `validation.yml`）：`python -m compileall -q scripts tests` → `python -m unittest discover -s tests -v` → `find ci scripts -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n`。`repository-smoke.yml` 打的是**已发布**仓库，不当作本地验证。
 - 发布（一步步）：① `python tools/release_center.py` 打开本机控制面板（只监听 localhost，不接触签名密钥/R2/Cloudflare 凭据）；② 选已评审 manifest，面板检查它已跟踪且干净并跑预检；③ 面板通过已登录的 `gh` 触发受保护的 `release.yml`（workflow_dispatch）；④ 构建、`upgrade-smoke`、安装冒烟通过后，进入 GitHub `release` Environment 签名并发布到仓库（R2）；⑤ 发布后手动触发 `repository-smoke.yml`（channel 如 `beta`）在一次性 Arch 容器里验证；⑥ `publish-aur.yml` 负责 AUR。一次只发一个候选；MeoUI 与图标先于桌面/应用，Account/Icon Studio 先于 Settings。没有明确授权不得签名、改库、发布、上传。
 - 包名举例：`meoui-qml`、`meo-desktop`、`meo-settings`、`omnistore-bin`、`meo-account`、`meo-ai`、`meo-keyring`、`meo-channel-stable/beta`、`meo-core-meta`、`meo-apps-meta`、`meo-icon-studio`。
 
-### 4.8 MeoArch-os-workspace — ISO 集成（本文件所在）
+### 4.8 MeoArch-os-workspace — 系统构建与安装工程（MeoArch OS Workspace，本文件所在）
 - 拥有：`meoarch-os/`（ArchISO 配置）、`installer/`、`repair/`、`ai-router/`（System AI Router）、`system-transaction/`、`scripts/`、`assets/ configs/ themes/`、跨仓库验收。不是应用单体仓库；不要复制兄弟仓库或把 airootfs 当源码。
 - 在已有 Arch 上安装整套：`curl -fsSL https://raw.githubusercontent.com/QwQdoge/MeoArch-os-workspace/main/scripts/install.sh | bash`（`-s -- --full` 完整桌面，`--core` 仅核心，`--beta` 测试通道）。它校验并固定公钥载荷、配置签名通道、装仓库控制包，再用 pacman 装 Meo 元包；**不在客户端克隆或编译组件**。
 - 先读：[docs/README.md](README.md)（文档权威顺序）· [repository-architecture.md](repository-architecture.md) · [CURRENT_MILESTONE.md](CURRENT_MILESTONE.md)（当前范围）· [product-identity.md](product-identity.md) · [system-experience-contract.md](system-experience-contract.md) · [production-readiness-matrix.md](production-readiness-matrix.md) · [iso-build.md](iso-build.md) · [vm-testing.md](vm-testing.md) · `installer/` 下各文档。
