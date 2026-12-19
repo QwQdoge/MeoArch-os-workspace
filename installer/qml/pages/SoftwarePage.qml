@@ -25,6 +25,34 @@ PageFrame {
         return revision >= 0 && controller ? controller.selection("software", "applications", []) : []
     }
     readonly property var softwareCatalog: controller ? controller.softwareCatalog : []
+    property string activeExtraCategory: "gaming"
+    readonly property var extraCategories: [
+        { "id": "gaming", "icon": "sports_esports", "label": qsTr("Gaming") },
+        { "id": "office", "icon": "work", "label": qsTr("Office & Work") },
+        { "id": "development", "icon": "code", "label": qsTr("Development") },
+        { "id": "browsers", "icon": "public", "label": qsTr("Browsers") },
+        { "id": "multimedia", "icon": "movie", "label": qsTr("Audio & Video") },
+        { "id": "creative", "icon": "palette", "label": qsTr("Creative") },
+        { "id": "communication", "icon": "chat", "label": qsTr("Communication") },
+        { "id": "utilities", "icon": "build", "label": qsTr("Utilities") }
+    ]
+    function optionalApplicationsForCategory(categoryId) {
+        return Array.from(page.softwareCatalog).filter(application => {
+            if (application.tier === "system")
+                return false
+            const cid = String(application.categoryId || application.category || "").toLowerCase()
+            return cid === categoryId
+        })
+    }
+    function selectedCountForCategory(categoryId) {
+        const list = page.optionalApplicationsForCategory(categoryId)
+        let count = 0
+        for (let i = 0; i < list.length; ++i) {
+            if (page.applicationIsSelected(list[i]))
+                count++
+        }
+        return count
+    }
     function selectProfile(value) {
         controller.setSelection("software", "profile", value)
         controller.setSelection("software", "components", value === "custom" ? ["meo-desktop"] : [])
@@ -209,6 +237,82 @@ PageFrame {
                         }
                         MeoText { leftPadding: page.dp(36); width: parent.width; text: page.applicationDetail(systemApplication.modelData); typeRole: "body"; typeSize: "small"; color: MeoTheme.contentOnSurfaceVariant; wrapMode: Text.WordWrap }
                     }
+                }
+            }
+        }
+
+        MeoCard {
+            width: parent.width
+            implicitHeight: extraAppsColumn.implicitHeight + page.dp(28)
+            type: "outlined"
+            padding: page.dp(14)
+            Column {
+                id: extraAppsColumn
+                width: parent.width
+                spacing: page.dp(10)
+                MeoText {
+                    text: qsTr("Optional software packages")
+                    typeRole: "label"
+                    typeSize: "large"
+                    emphasized: true
+                    color: MeoTheme.contentOnSurface
+                }
+                MeoText {
+                    width: parent.width
+                    text: qsTr("Pick additional open-source apps by category to install right away. Everything here comes directly from Arch official repositories.")
+                    typeRole: "body"
+                    typeSize: "small"
+                    color: MeoTheme.contentOnSurfaceVariant
+                    wrapMode: Text.WordWrap
+                }
+                Flow {
+                    width: parent.width
+                    spacing: page.dp(8)
+                    Repeater {
+                        model: page.extraCategories
+                        delegate: MeoButton {
+                            required property var modelData
+                            readonly property int picked: page.selectedCountForCategory(modelData.id)
+                            text: picked > 0 ? qsTr("%1 (%2)").arg(modelData.label).arg(picked) : modelData.label
+                            type: page.activeExtraCategory === modelData.id ? "tonal" : "outlined"
+                            size: "s"
+                            icon.name: modelData.icon
+                            onClicked: page.activeExtraCategory = modelData.id
+                        }
+                    }
+                }
+                Repeater {
+                    model: page.optionalApplicationsForCategory(page.activeExtraCategory)
+                    delegate: Column {
+                        id: extraApplication
+                        required property var modelData
+                        width: parent.width
+                        spacing: 0
+                        MeoCheckbox {
+                            text: extraApplication.modelData.name
+                            controlled: true
+                            checked: page.applicationIsSelected(extraApplication.modelData)
+                            onToggled: checked => page.setApplication(extraApplication.modelData, checked)
+                        }
+                        MeoText {
+                            leftPadding: page.dp(36)
+                            width: parent.width
+                            text: page.applicationDetail(extraApplication.modelData)
+                            typeRole: "body"
+                            typeSize: "small"
+                            color: MeoTheme.contentOnSurfaceVariant
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+                MeoText {
+                    width: parent.width
+                    topPadding: page.dp(4)
+                    text: qsTr("Category structure inspired by CachyOS Package Installer (open-source packages from Arch official repositories).")
+                    typeRole: "body"
+                    typeSize: "small"
+                    color: MeoTheme.contentOnSurfaceVariant
+                    wrapMode: Text.WordWrap
                 }
             }
         }

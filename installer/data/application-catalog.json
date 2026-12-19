@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "generation": "2026.09",
   "architecture": "x86_64",
+  "attribution": {
+    "reference": "CachyOS Package Installer (pkglist.yaml)",
+    "url": "https://github.com/CachyOS/cachyos-packageinstaller"
+  },
   "policy": {
     "installerSources": [
       "arch-official"
@@ -13,11 +17,12 @@
       "id": "org.kde.ark",
       "name": "Ark",
       "summary": "Open and create compressed archives.",
+      "categoryId": "system",
       "category": "System",
       "translations": {
         "zh_CN": {
-          "summary": "打开和创建压缩文件。",
-          "category": "系统"
+          "summary": "打开和创建压缩归档文件。",
+          "category": "系统工具"
         }
       },
       "installer": {
@@ -38,11 +43,12 @@
       "id": "org.kde.okular",
       "name": "Okular",
       "summary": "Read PDF documents, ebooks, and digital comics.",
+      "categoryId": "system",
       "category": "System",
       "translations": {
         "zh_CN": {
           "summary": "阅读 PDF、电子书和数字漫画。",
-          "category": "系统"
+          "category": "系统工具"
         }
       },
       "installer": {
@@ -63,11 +69,12 @@
       "id": "org.kde.kate",
       "name": "Kate",
       "summary": "Edit text and source code with KDE integration.",
+      "categoryId": "system",
       "category": "System",
       "translations": {
         "zh_CN": {
-          "summary": "使用 KDE 集成编辑文本和源代码。",
-          "category": "系统"
+          "summary": "轻量强大的文本与代码编辑器。",
+          "category": "系统工具"
         }
       },
       "installer": {
@@ -88,11 +95,12 @@
       "id": "org.kde.spectacle",
       "name": "Spectacle",
       "summary": "Capture screenshots and annotate the result.",
+      "categoryId": "system",
       "category": "System",
       "translations": {
         "zh_CN": {
-          "summary": "截取屏幕截图并进行标注。",
-          "category": "系统"
+          "summary": "截屏、录屏并进行快速标注。",
+          "category": "系统工具"
         }
       },
       "installer": {
@@ -110,38 +118,339 @@
       }
     },
     {
-      "id": "org.mozilla.firefox",
-      "name": "Firefox",
-      "summary": "Fast, private web browsing.",
-      "category": "Internet",
+      "id": "org.kde.gwenview",
+      "name": "Gwenview",
+      "summary": "Fast image viewer with basic cropping and editing.",
+      "categoryId": "system",
+      "category": "System",
       "translations": {
         "zh_CN": {
-          "summary": "快速、注重隐私的网页浏览。",
-          "category": "互联网"
+          "summary": "快速看图工具，支持简单裁剪与浏览。",
+          "category": "系统工具"
         }
       },
       "installer": {
         "source": "arch-official",
-        "package": "firefox",
-        "tier": "recommended",
+        "package": "gwenview",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.kde.gwenview",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.kcalc",
+      "name": "KCalc",
+      "summary": "Scientific and everyday desktop calculator.",
+      "categoryId": "system",
+      "category": "System",
+      "translations": {
+        "zh_CN": {
+          "summary": "简洁实用的科学计算器。",
+          "category": "系统工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "kcalc",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.kde.kcalc",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.partitionmanager",
+      "name": "KDE Partition Manager",
+      "summary": "Inspect, format, and manage disks and partitions.",
+      "categoryId": "system",
+      "category": "System",
+      "translations": {
+        "zh_CN": {
+          "summary": "图形化磁盘与分区管理工具。",
+          "category": "系统工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "partitionmanager",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "partitionmanager",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.filelight",
+      "name": "Filelight",
+      "summary": "Visualize disk usage with interactive ring charts.",
+      "categoryId": "system",
+      "category": "System",
+      "translations": {
+        "zh_CN": {
+          "summary": "直观查看磁盘空间占用分析。",
+          "category": "系统工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "filelight",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.kde.filelight",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.meo.btop",
+      "name": "btop",
+      "summary": "Modern interactive terminal resource monitor.",
+      "categoryId": "system",
+      "category": "System",
+      "translations": {
+        "zh_CN": {
+          "summary": "现代化终端 CPU / 内存 / 磁盘资源监控。",
+          "category": "系统工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "btop",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "btop",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.meo.fastfetch",
+      "name": "Fastfetch",
+      "summary": "Fast system hardware and OS information tool.",
+      "categoryId": "system",
+      "category": "System",
+      "translations": {
+        "zh_CN": {
+          "summary": "快速查看系统硬件与发行版信息。",
+          "category": "系统工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "fastfetch",
+        "tier": "system",
+        "profiles": [
+          "recommended"
+        ]
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "fastfetch",
+        "featured": false
+      }
+    },
+    {
+      "id": "net.lutris.Lutris",
+      "name": "Lutris",
+      "summary": "Open-source game launcher for Wine, Steam, and emulators.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源游戏管理与启动平台。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "lutris",
+        "tier": "third-party",
         "profiles": []
       },
       "store": {
         "source": "Flatpak",
-        "id": "org.mozilla.firefox",
-        "featured": true,
-        "order": 1
+        "id": "net.lutris.Lutris",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.feralinteractive.GameMode",
+      "name": "GameMode",
+      "summary": "Optimize CPU and GPU performance while gaming.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "游戏时自动优化 CPU 与 GPU 性能。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "gamemode",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "gamemode",
+        "featured": false
+      }
+    },
+    {
+      "id": "io.github.flightlessmango.MangoHud",
+      "name": "MangoHud",
+      "summary": "In-game FPS, frametime, and hardware overlay.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "游戏内帧率、温度与硬件监控浮层。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "mangohud",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "mangohud",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.valvesoftware.Gamescope",
+      "name": "Gamescope",
+      "summary": "Micro-compositor for crisp scaling and HDR in games.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "游戏专用微型合成器，支持超分与无边框全屏。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "gamescope",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "gamescope",
+        "featured": false
+      }
+    },
+    {
+      "id": "io.github.benjamimgois.goverlay",
+      "name": "GOverlay",
+      "summary": "Graphical configuration tool for MangoHud and vkBasalt.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "图形化配置 MangoHud 监控界面。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "goverlay",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "goverlay",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.prismlauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "summary": "Open-source Minecraft launcher with modpack management.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源 Minecraft 启动器，支持模组包管理。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "prismlauncher",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.prismlauncher.PrismLauncher",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.libretro.RetroArch",
+      "name": "RetroArch",
+      "summary": "Unified open-source frontend for classic game emulators.",
+      "categoryId": "gaming",
+      "category": "Gaming",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源经典游戏机综合模拟器前端。",
+          "category": "游戏"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "retroarch",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.libretro.RetroArch",
+        "featured": false
       }
     },
     {
       "id": "org.libreoffice.LibreOffice",
       "name": "LibreOffice",
-      "summary": "A complete, free office suite.",
-      "category": "Office",
+      "summary": "Complete open-source office suite for docs, sheets, and slides.",
+      "categoryId": "office",
+      "category": "Office & Work",
       "translations": {
         "zh_CN": {
-          "summary": "完整、自由的办公套件。",
-          "category": "办公"
+          "summary": "完整开源办公套件（文档、表格、演示）。",
+          "category": "办公与工作"
         }
       },
       "installer": {
@@ -158,14 +467,424 @@
       }
     },
     {
+      "id": "org.mozilla.Thunderbird",
+      "name": "Thunderbird",
+      "summary": "Open-source email, calendar, and contacts client.",
+      "categoryId": "office",
+      "category": "Office & Work",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源邮件、日历与联系人客户端。",
+          "category": "办公与工作"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "thunderbird",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.mozilla.Thunderbird",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.nextcloud.desktopclient.nextcloud",
+      "name": "Nextcloud Desktop",
+      "summary": "Sync files with your self-hosted Nextcloud server.",
+      "categoryId": "office",
+      "category": "Office & Work",
+      "translations": {
+        "zh_CN": {
+          "summary": "私有云 Nextcloud 桌面同步客户端。",
+          "category": "办公与工作"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "nextcloud-client",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "nextcloud-client",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.github.xournalpp.xournalpp",
+      "name": "Xournal++",
+      "summary": "Handwriting note-taking and PDF annotation tool.",
+      "categoryId": "office",
+      "category": "Office & Work",
+      "translations": {
+        "zh_CN": {
+          "summary": "手写笔记与 PDF 批注工具。",
+          "category": "办公与工作"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "xournalpp",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "com.github.xournalpp.xournalpp",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.keepassxc.KeePassXC",
+      "name": "KeePassXC",
+      "summary": "Offline, open-source password manager.",
+      "categoryId": "office",
+      "category": "Office & Work",
+      "translations": {
+        "zh_CN": {
+          "summary": "离线开源密码管理器。",
+          "category": "办公与工作"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "keepassxc",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.keepassxc.KeePassXC",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "summary": "Fast, private open-source web browser.",
+      "categoryId": "browsers",
+      "category": "Browsers",
+      "translations": {
+        "zh_CN": {
+          "summary": "快速、注重隐私的开源网页浏览器。",
+          "category": "浏览器"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "firefox",
+        "tier": "recommended",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.mozilla.firefox",
+        "featured": true,
+        "order": 1
+      }
+    },
+    {
+      "id": "org.chromium.Chromium",
+      "name": "Chromium",
+      "summary": "Open-source web browser base for Chrome.",
+      "categoryId": "browsers",
+      "category": "Browsers",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源 Chromium 网页浏览器。",
+          "category": "浏览器"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "chromium",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.chromium.Chromium",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.falkon",
+      "name": "Falkon",
+      "summary": "Lightweight KDE QtWebEngine browser.",
+      "categoryId": "browsers",
+      "category": "Browsers",
+      "translations": {
+        "zh_CN": {
+          "summary": "轻量级 KDE 网页浏览器。",
+          "category": "浏览器"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "falkon",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.kde.falkon",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.github.micahflee.torbrowser-launcher",
+      "name": "Tor Browser Launcher",
+      "summary": "Launch and verify Tor Browser for anonymous browsing.",
+      "categoryId": "browsers",
+      "category": "Browsers",
+      "translations": {
+        "zh_CN": {
+          "summary": "安全启动并校验 Tor 匿名浏览器。",
+          "category": "浏览器"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "torbrowser-launcher",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "torbrowser-launcher",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.visualstudio.code.oss",
+      "name": "Code - OSS",
+      "summary": "Open-source build of Visual Studio Code.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "Visual Studio Code 开源社区构建版。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "code",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "code",
+        "featured": false
+      }
+    },
+    {
+      "id": "dev.zed.Zed",
+      "name": "Zed",
+      "summary": "High-performance, GPU-accelerated open-source code editor.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "高性能 GPU 加速开源代码编辑器。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "zed",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "zed",
+        "featured": false
+      }
+    },
+    {
+      "id": "io.neovim.nvim",
+      "name": "Neovim",
+      "summary": "Modern extensible terminal code editor.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "现代化可扩展终端代码编辑器。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "neovim",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "neovim",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.git-scm.git",
+      "name": "Git",
+      "summary": "Distributed version control system.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "分布式代码版本管理工具。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "git",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "git",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.docker.Docker",
+      "name": "Docker",
+      "summary": "Container engine for building and running services.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "容器运行与构建引擎。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "docker",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "docker",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.docker.Compose",
+      "name": "Docker Compose",
+      "summary": "Define and run multi-container Docker applications.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "多容器 Docker 编排工具。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "docker-compose",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "docker-compose",
+        "featured": false
+      }
+    },
+    {
+      "id": "io.podman.Podman",
+      "name": "Podman",
+      "summary": "Daemonless, rootless OCI container engine.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "无守护进程、免 root 的开源容器引擎。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "podman",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "podman",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.distrobox.Distrobox",
+      "name": "Distrobox",
+      "summary": "Run any Linux distribution tightly integrated in containers.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "在容器中无缝运行任意 Linux 发行版环境。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "distrobox",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "distrobox",
+        "featured": false
+      }
+    },
+    {
+      "id": "io.qt.QtCreator",
+      "name": "Qt Creator",
+      "summary": "Cross-platform C++ and QML IDE.",
+      "categoryId": "development",
+      "category": "Development",
+      "translations": {
+        "zh_CN": {
+          "summary": "跨平台 C++ 与 QML 集成开发环境。",
+          "category": "开发工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "qtcreator",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "qtcreator",
+        "featured": false
+      }
+    },
+    {
       "id": "org.videolan.VLC",
       "name": "VLC",
-      "summary": "Play almost any media format.",
+      "summary": "Play almost any audio and video format.",
+      "categoryId": "multimedia",
       "category": "Audio & Video",
       "translations": {
         "zh_CN": {
-          "summary": "播放几乎任何媒体格式。",
-          "category": "音频与视频"
+          "summary": "全能开源音视频播放器。",
+          "category": "影音与多媒体"
         }
       },
       "installer": {
@@ -182,14 +901,160 @@
       }
     },
     {
+      "id": "io.mpv.Mpv",
+      "name": "mpv",
+      "summary": "Minimalist, hardware-accelerated media player.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "极简硬件加速视频播放器。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "mpv",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "io.mpv.Mpv",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "name": "OBS Studio",
+      "summary": "Screen recording and live streaming studio.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源录屏与直播推流软件。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "obs-studio",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "com.obsproject.Studio",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.audacityteam.Audacity",
+      "name": "Audacity",
+      "summary": "Multi-track audio recorder and editor.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源多轨音频录制与剪辑工具。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "audacity",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.audacityteam.Audacity",
+        "featured": false
+      }
+    },
+    {
+      "id": "com.github.wwmm.easyeffects",
+      "name": "EasyEffects",
+      "summary": "PipeWire audio equalizer and noise suppression.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "PipeWire 音效均衡器与麦克风降噪工具。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "easyeffects",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "com.github.wwmm.easyeffects",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.strawberrymusicplayer.strawberry",
+      "name": "Strawberry",
+      "summary": "Local music player and collection organizer.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "本地无损音乐播放器与曲库管理。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "strawberry",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.strawberrymusicplayer.strawberry",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.kdenlive",
+      "name": "Kdenlive",
+      "summary": "Non-linear video editing for creators.",
+      "categoryId": "multimedia",
+      "category": "Audio & Video",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源非线性视频剪辑软件。",
+          "category": "影音与多媒体"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "kdenlive",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.kde.kdenlive",
+        "featured": true,
+        "order": 6
+      }
+    },
+    {
       "id": "org.gimp.GIMP",
       "name": "GIMP",
       "summary": "Create and edit raster images.",
+      "categoryId": "creative",
       "category": "Creative",
       "translations": {
         "zh_CN": {
-          "summary": "创建和编辑位图图像。",
-          "category": "创作"
+          "summary": "开源图像处理与修图软件。",
+          "category": "创意与设计"
         }
       },
       "installer": {
@@ -209,11 +1074,12 @@
       "id": "org.kde.krita",
       "name": "Krita",
       "summary": "Digital painting and illustration tools.",
+      "categoryId": "creative",
       "category": "Creative",
       "translations": {
         "zh_CN": {
-          "summary": "数字绘画与插画工具。",
-          "category": "创作"
+          "summary": "开源数字绘画与插画创作软件。",
+          "category": "创意与设计"
         }
       },
       "installer": {
@@ -230,51 +1096,291 @@
       }
     },
     {
-      "id": "org.kde.kdenlive",
-      "name": "Kdenlive",
-      "summary": "Non-linear video editing for creators.",
+      "id": "org.inkscape.Inkscape",
+      "name": "Inkscape",
+      "summary": "Vector graphics and SVG editor.",
+      "categoryId": "creative",
       "category": "Creative",
       "translations": {
         "zh_CN": {
-          "summary": "为创作者提供非线性视频编辑。",
-          "category": "创作"
+          "summary": "开源矢量图形与 SVG 设计软件。",
+          "category": "创意与设计"
         }
       },
       "installer": {
         "source": "arch-official",
-        "package": "kdenlive",
+        "package": "inkscape",
         "tier": "third-party",
         "profiles": []
       },
       "store": {
         "source": "Flatpak",
-        "id": "org.kde.kdenlive",
-        "featured": true,
-        "order": 6
+        "id": "org.inkscape.Inkscape",
+        "featured": false
       }
     },
     {
-      "id": "com.obsproject.Studio",
-      "name": "OBS Studio",
-      "summary": "Record and stream video from the desktop.",
+      "id": "org.blender.Blender",
+      "name": "Blender",
+      "summary": "3D modeling, animation, and rendering suite.",
+      "categoryId": "creative",
       "category": "Creative",
       "translations": {
         "zh_CN": {
-          "summary": "录制桌面画面和串流视频。",
-          "category": "创作"
+          "summary": "开源 3D 建模、动画与渲染套件。",
+          "category": "创意与设计"
         }
       },
       "installer": {
         "source": "arch-official",
-        "package": "obs-studio",
+        "package": "blender",
         "tier": "third-party",
         "profiles": []
       },
       "store": {
         "source": "Flatpak",
-        "id": "com.obsproject.Studio",
-        "featured": true,
-        "order": 7
+        "id": "org.blender.Blender",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.darktable.Darktable",
+      "name": "darktable",
+      "summary": "RAW photo workflow and color grading.",
+      "categoryId": "creative",
+      "category": "Creative",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源 RAW 照片后期与调色工具。",
+          "category": "创意与设计"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "darktable",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.darktable.Darktable",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.telegram.desktop",
+      "name": "Telegram Desktop",
+      "summary": "Fast cross-platform messaging client.",
+      "categoryId": "communication",
+      "category": "Communication",
+      "translations": {
+        "zh_CN": {
+          "summary": "跨平台即时通讯客户端。",
+          "category": "社交与通信"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "telegram-desktop",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.telegram.desktop",
+        "featured": false
+      }
+    },
+    {
+      "id": "im.riot.Riot",
+      "name": "Element",
+      "summary": "Open-source Matrix encrypted chat client.",
+      "categoryId": "communication",
+      "category": "Communication",
+      "translations": {
+        "zh_CN": {
+          "summary": "开源 Matrix 端到端加密聊天客户端。",
+          "category": "社交与通信"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "element-desktop",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "im.riot.Riot",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.signal.Signal",
+      "name": "Signal",
+      "summary": "Private encrypted messaging desktop app.",
+      "categoryId": "communication",
+      "category": "Communication",
+      "translations": {
+        "zh_CN": {
+          "summary": "注重隐私的开源加密聊天客户端。",
+          "category": "社交与通信"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "signal-desktop",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.signal.Signal",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.teejee2008.Timeshift",
+      "name": "Timeshift",
+      "summary": "System snapshot and restore utility.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "系统快照备份与一键还原工具。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "timeshift",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "timeshift",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.gnome.GParted",
+      "name": "GParted",
+      "summary": "Graphical disk partition editor.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "经典的图形化磁盘分区编辑器。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "gparted",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "gparted",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.qbittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "summary": "Lightweight open-source BitTorrent client.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "轻量纯净的开源 BT 下载工具。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "qbittorrent",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Flatpak",
+        "id": "org.qbittorrent.qBittorrent",
+        "featured": false
+      }
+    },
+    {
+      "id": "net.syncthing.Syncthing",
+      "name": "Syncthing",
+      "summary": "Continuous peer-to-peer file synchronization.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "去中心化点对点文件同步工具。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "syncthing",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "syncthing",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.kde.kdeconnect",
+      "name": "KDE Connect",
+      "summary": "Pair your phone for notifications, clipboard, and file sharing.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "手机电脑互联：共享剪贴板、通知与文件传输。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "kdeconnect",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "kdeconnect",
+        "featured": false
+      }
+    },
+    {
+      "id": "org.wireshark.Wireshark",
+      "name": "Wireshark",
+      "summary": "Network protocol analyzer for troubleshooting.",
+      "categoryId": "utilities",
+      "category": "Utilities",
+      "translations": {
+        "zh_CN": {
+          "summary": "网络抓包与协议分析诊断工具。",
+          "category": "实用工具"
+        }
+      },
+      "installer": {
+        "source": "arch-official",
+        "package": "wireshark-qt",
+        "tier": "third-party",
+        "profiles": []
+      },
+      "store": {
+        "source": "Pacman",
+        "id": "wireshark-qt",
+        "featured": false
       }
     }
   ]

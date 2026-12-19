@@ -671,6 +671,7 @@ void InstallerController::loadSoftwareCatalog()
             {QStringLiteral("id"), application.value(QStringLiteral("id")).toString()},
             {QStringLiteral("name"), localized.value(QStringLiteral("name")).toString(application.value(QStringLiteral("name")).toString())},
             {QStringLiteral("summary"), localized.value(QStringLiteral("summary")).toString(application.value(QStringLiteral("summary")).toString())},
+            {QStringLiteral("categoryId"), application.value(QStringLiteral("categoryId")).toString(application.value(QStringLiteral("category")).toString().toLower())},
             {QStringLiteral("category"), localized.value(QStringLiteral("category")).toString(application.value(QStringLiteral("category")).toString())},
             {QStringLiteral("package"), installer.value(QStringLiteral("package")).toString()},
             {QStringLiteral("tier"), installer.value(QStringLiteral("tier")).toString()},

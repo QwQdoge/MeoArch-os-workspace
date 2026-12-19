@@ -280,7 +280,7 @@ class InstallerDesignSystemTests(unittest.TestCase):
         self.assertIn("++selectionRevision", preview)
         self.assertIn("readonly property var selectionRevision", software)
         self.assertIn("readonly property var selectedComponents", software)
-        self.assertEqual(software.count("controlled: true"), 3)
+        self.assertEqual(software.count("controlled: true"), 4)
         self.assertIn("readonly property var selectionRevision", channel)
 
     def test_toggle_rows_do_not_overlap_the_switch_pointer_target(self):
