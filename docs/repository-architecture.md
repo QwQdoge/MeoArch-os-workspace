@@ -57,3 +57,9 @@ Before adding a new subsystem, answer:
 4. Is the proposed code integration glue or a product implementation?
 
 If two repositories would own the same implementation, stop and resolve the boundary before adding a second copy.
+
+## Declarative configuration schemas (`meo-config-schemas`)
+
+- Repository: `https://github.com/QwQdoge/meo-config-schemas`
+- Package: `meo-config-schemas` (installs `meo-config/v1` JSON schemas to `/usr/share/meo-settings/configs/`)
+- Consumer: `MeoSettings` (`ConfigBackend` + `SystemCenterPage`) dynamically loads installed schemas and renders graphical forms (`ini`, `json`, `env`, `modprobe`) without hard-coding per-app forms inside `MeoSettings`. Unsupported formats are explicitly surfaced as unsupported rather than mutated.
